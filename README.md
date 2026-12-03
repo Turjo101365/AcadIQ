@@ -16,7 +16,7 @@
   <img src="docs/screens/overview.webp" width="1200" alt="AcadIQ landing page: &quot;Exam quality you can actually prove&quot;">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Screenshots](#screenshots) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
 
 ## In 30 seconds
 
@@ -38,6 +38,16 @@ flowchart LR
   S --> R
   J --> R
 ```
+
+## Screenshots
+
+Every page, one picture each. Captured from the live site.
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/landing.webp" alt="Landing"><br><sub><b>Landing</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/how.webp" alt="How it works"><br><sub><b>How it works</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/login.webp" alt="Login"><br><sub><b>Login</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/register.webp" alt="Register"><br><sub><b>Register</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/features.webp" alt="Features"><br><sub><b>Features</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/outcomes.webp" alt="Outcomes"><br><sub><b>Outcomes</b></sub></td></tr>
+</table>
 
 ## Limitations
 
@@ -267,9 +277,6 @@ flowchart LR
 
 Details, prompt design, and error-handling rules: [`docs/AI_PIPELINE.md`](docs/AI_PIPELINE.md).
 
-## Screenshots
-
-_Add dashboard/report screenshots here before the demo._
 
 ## Future Improvements
 
