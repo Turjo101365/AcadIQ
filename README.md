@@ -1,3 +1,65 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
+  <img alt="AcadIQ: Exam quality you can actually prove." src="docs/brand/banner-light.svg" width="100%">
+</picture>
+
+**An AI-powered academic intelligence platform for faculty, built for the AUST CSE Carnival AI Build Hackathon.** Upload a syllabus and question papers; AcadIQ checks syllabus coverage, Bloom’s-taxonomy balance and repeated questions, and a multi-LLM jury flags scoring disagreements — while the faculty member keeps every decision.
+
+![AUST CSE Carnival: AI Build Hackathon](https://img.shields.io/badge/AUST%20CSE%20Carnival-AI%20Build%20Hackathon-16A34A) ![TypeScript: 5](https://img.shields.io/badge/TypeScript-5-1F1214?logo=typescript) ![Prisma: MySQL](https://img.shields.io/badge/Prisma-MySQL-1F1214?logo=prisma) ![Docker: Compose](https://img.shields.io/badge/Docker-Compose-1F1214?logo=docker)
+
+|  |  |
+| --- | --- |
+| **Live app** | <https://acadiq-platform.onrender.com> |
+| **Repository** | https://github.com/Turjo101365/acadiq |
+
+<p align="center">
+  <img src="docs/screens/overview.webp" width="1200" alt="AcadIQ landing page: &quot;Exam quality you can actually prove&quot;">
+</p>
+
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+
+## In 30 seconds
+
+- **The problem.** Checking that every exam covers the syllabus, balances difficulty and avoids last year’s questions is slow and easy to get wrong.
+- **What we built.** Three analyses — Exam Quality, Syllabus Coverage and Question Similarity — each producing a structured, explainable report.
+- **How we use AI.** Several models score independently; disagreements are flagged for the faculty member instead of averaged away.
+- **Where it stands.** Live demo; hackathon finalist with the team’s Lead AI role.
+
+## How it works
+
+```mermaid
+flowchart LR
+  P["Syllabus & question PDFs"] --> X["Text extraction"]
+  X --> Q["Exam quality<br/>Bloom's balance"]
+  X --> C["Syllabus coverage"]
+  X --> S["Question similarity<br/>repeats across years"]
+  Q --> J["Multi-LLM jury<br/>flags disagreement"]
+  C --> R["Faculty report"]
+  S --> R
+  J --> R
+```
+
+## Limitations
+
+- AI analyses are advisory; faculty review every result.
+
+## Team
+
+| Name | Role | GitHub |
+| --- | --- | --- |
+| Tanmoy Chowdhury Turjo | Lead AI | [@Turjo101365](https://github.com/Turjo101365) |
+
+## Licence
+
+No licence file has been added yet; all rights reserved by the authors until one is.
+
+## Full technical documentation
+
+The complete original write-up — architecture, API reference, configuration and design notes — is kept below unchanged.
+
+<details>
+<summary><b>Open the full documentation</b></summary>
+
 <div align="center">
 
 # AcadIQ
@@ -227,3 +289,9 @@ _Add team member names and roles here._
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 </div>
+
+</details>
+
+---
+
+<p align="center"><sub>Part of <a href="https://github.com/Turjo101365">Tanmoy Chowdhury Turjo</a>’s portfolio · <a href="https://turjo-portfolio.onrender.com">turjo-portfolio.onrender.com</a></sub></p>
