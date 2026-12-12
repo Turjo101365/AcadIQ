@@ -174,7 +174,7 @@ sequenceDiagram
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests (12 Dec 2026) | `cd backend && npm test` | 79 tests: 76 pass offline; 1 needs a live MySQL database, 1 prompt-snapshot test needs its snapshot refreshed |
+| Backend tests (12 Dec 2026) | `cd backend && npm test` | 79 tests: 76 pass, 2 fail offline — one needs a live MySQL database, one prompt-snapshot test needs its snapshot refreshed |
 | Live app | Open the Render URL | Landing, how it works, features, outcomes, login and register load |
 
 ## Quick start
