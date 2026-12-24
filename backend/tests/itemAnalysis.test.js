@@ -73,3 +73,16 @@ test("normalisePercent scales to 100 and drops zeros", () => {
   const n = normalisePercent({ A: 3, B: 7 });
   assert.equal(Math.round(n.A + n.B), 100);
 });
+
+test("parseMarksCsv never guesses a mark from two numbers", () => {
+  const marks = (cell) => parseMarksCsv(`s,Q1\nA,"${cell}"`).rows[0].marks.get(1);
+  for (const cell of ["1/2", "8/10", "8 9", "5abc3", "3-4", "-2", "1.2.3"]) assert.throws(() => marks(cell), /Invalid mark/, cell);
+  assert.deepEqual(["7,5", "7.5", ".5", "8*", "8 marks", "ab", "-"].map(marks), [7.5, 7.5, 0.5, 8, 8, 0, 0]);
+});
+
+test("a student exactly on the pass mark or the threshold has reached it", () => {
+  const paper = [{ ...items[0], maxMarks: 100 }];
+  const rows = [55, 57, 54.75].map((mark, i) => ({ student: `s${i}`, marks: new Map([[1, mark]]) }));
+  assert.equal(analyzeItems(rows, paper, { passMarkPercent: 55 }).totals.passRate, 66.7);
+  assert.equal(groupAttainment(rows, paper, [{ key: "CO1", label: "CO1", questionIds: [1] }], 57)[0].studentsAboveThreshold, 33.3);
+});
