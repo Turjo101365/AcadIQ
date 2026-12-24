@@ -1,5 +1,4 @@
 import { FileText, X, CheckCircle2 } from "lucide-react";
-import { motion } from "framer-motion";
 import { Button } from "../ui/button";
 
 interface FilePreviewCardProps {

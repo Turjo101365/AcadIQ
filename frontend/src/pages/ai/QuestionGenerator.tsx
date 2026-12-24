@@ -7,7 +7,6 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
-  FileText,
   Copy,
   Check,
   Download,

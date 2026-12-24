@@ -10,8 +10,6 @@ import {
   BookOpen,
   CheckCircle2,
   AlertCircle,
-  FileCheck,
-  ChevronRight,
   Layers,
   HelpCircle,
   RefreshCw,
@@ -25,7 +23,7 @@ import { Input } from "../../components/ui/input";
 import { Badge } from "../../components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
 import { Progress } from "../../components/ui/progress";
-import { aiService, AiDocument, RagSource } from "../../services/aiService";
+import { aiService, RagSource } from "../../services/aiService";
 import { apiErrorMessage } from "../../services/api";
 
 interface ChatMessage {
@@ -50,7 +48,6 @@ export default function PdfAssistant() {
   const initialDocId = searchParams.get("docId") ? Number(searchParams.get("docId")) : null;
 
   const [selectedDocId, setSelectedDocId] = useState<number | null>(initialDocId);
-  const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -143,7 +140,6 @@ export default function PdfAssistant() {
       return;
     }
 
-    setUploadFile(file);
     setUploadError(null);
     setIsUploading(true);
     setUploadProgress(10);
@@ -181,7 +177,7 @@ export default function PdfAssistant() {
       if (!selectedDocId) throw new Error("No document selected");
       return aiService.askPdf(selectedDocId, question);
     },
-    onSuccess: (data, question) => {
+    onSuccess: (data) => {
       setChatMessages((prev) => [
         ...prev,
         {

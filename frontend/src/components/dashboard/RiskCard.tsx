@@ -1,5 +1,4 @@
 import { LucideIcon } from "lucide-react";
-import { motion } from "framer-motion";
 import { cn } from "../../lib/utils";
 
 type RiskLevel = "HIGH" | "MEDIUM" | "LOW";

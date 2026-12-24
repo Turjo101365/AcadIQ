@@ -1,5 +1,4 @@
 import { LucideIcon, ArrowUpRight, ArrowDownRight } from "lucide-react";
-import { motion } from "framer-motion";
 import { Card, CardContent } from "../ui/card";
 import { cn } from "../../lib/utils";
 

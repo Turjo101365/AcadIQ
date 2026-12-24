@@ -33,7 +33,7 @@ export default function QuestionMemory() {
   const analyzeSimilarity = useAnalyzeSimilarity();
   const navigate = useNavigate();
 
-  const papers = course?.questionPapers ?? [];
+  const papers = useMemo(() => course?.questionPapers ?? [], [course]);
   const selectedPaper = papers.find((p) => String(p.id) === currentPaperId);
 
   // Every similarity check ever run for this course — the raw material of the

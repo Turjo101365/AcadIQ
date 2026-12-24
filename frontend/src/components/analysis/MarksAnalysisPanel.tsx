@@ -77,7 +77,7 @@ function DistributionChart({ data }: { data: MarksAnalysisResult["distribution"]
  * Post-exam loop: upload the marks sheet, get classical item analysis (difficulty,
  * discrimination, alpha) plus Bloom/topic/CO attainment. Deterministic — no LLM.
  */
-export default function MarksAnalysisPanel({ paperId, courseId }: { paperId: number; courseId: number }) {
+export default function MarksAnalysisPanel({ paperId }: { paperId: number }) {
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [pasted, setPasted] = useState("");

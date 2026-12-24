@@ -18,7 +18,6 @@ import {
   Check,
   ShieldCheck,
   Scale,
-  GraduationCap,
   ChevronDown,
   ChevronUp,
   Info,
@@ -28,7 +27,6 @@ import {
   X,
   LayoutGrid,
   TableProperties,
-  Unlock,
   Copy
 } from 'lucide-react';
 import { api, apiErrorMessage } from '../services/api';
