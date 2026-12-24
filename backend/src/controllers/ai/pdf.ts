@@ -10,6 +10,7 @@ import { pdfSummaryService } from "../../services/pdf/pdfSummary.service";
 import { pdfQAService } from "../../services/pdf/pdfQA.service";
 import { pdfSummarizeSchema, pdfAskSchema } from "../../validators/ai.validator";
 import { unlinkSafely } from "../../utils/unlinkSafely";
+import { requireOwnDocument } from "../../services/ownDocument";
 
 export const pdfActions = {
   /**
@@ -111,6 +112,7 @@ export const pdfActions = {
   async summarizePdf(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const input = pdfSummarizeSchema.parse(req.body);
+      await requireOwnDocument(input.documentId, req.user?.userId);
       const result = await pdfSummaryService.summarizeDocument(input.documentId, input.type);
       return success(res, result);
     } catch (error) {
@@ -124,6 +126,7 @@ export const pdfActions = {
   async askPdf(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const input = pdfAskSchema.parse(req.body);
+      await requireOwnDocument(input.documentId, req.user?.userId);
       const result = await pdfQAService.askQuestion(input.documentId, input.question);
       return success(res, result);
     } catch (error) {

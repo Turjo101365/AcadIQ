@@ -7,6 +7,7 @@ import { courseParserService } from "../../services/question/courseParser.servic
 import { questionGeneratorService } from "../../services/question/questionGenerator.service";
 import { courseGenerateQuestionsSchema } from "../../validators/ai.validator";
 import { unlinkSafely } from "../../utils/unlinkSafely";
+import { requireOwnDocument } from "../../services/ownDocument";
 
 export const questionActions = {
   /**
@@ -19,6 +20,7 @@ export const questionActions = {
 
       let courseText = input.courseText;
       let documentId = input.documentId;
+      if (documentId) await requireOwnDocument(documentId, req.user?.userId);
 
       if (file) {
         const parsed = await courseParserService.parseCourseFile(file.path, file.mimetype);
@@ -94,7 +96,6 @@ export const questionActions = {
         where.OR = [
           { userId: req.user.userId },
           { document: { userId: req.user.userId } },
-          { userId: null },
         ];
       }
       if (documentId) where.documentId = documentId;
@@ -148,7 +149,7 @@ export const questionActions = {
         throw new AppError("Question not found", 404);
       }
 
-      if (req.user?.userId && q.userId && q.userId !== req.user.userId && q.document?.userId !== req.user.userId) {
+      if (q.userId !== req.user?.userId && q.document?.userId !== req.user?.userId) {
         throw new AppError("You do not have permission to delete this question", 403);
       }
 
