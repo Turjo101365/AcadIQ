@@ -2,6 +2,7 @@ import { z } from "zod";
 import { prisma } from "../database/prismaClient";
 import { AppError } from "../middleware/error.middleware";
 import { courseRepository } from "../repositories/course.repository";
+import { normalizeText } from "../utils/textMatch";
 
 export const questionBankQuerySchema = z.object({
   q: z.string().trim().max(200).optional(),
@@ -47,11 +48,10 @@ export const questionBankService = {
     // Same normalised text across papers = a literally re-used question.
     const allTexts = await prisma.question.findMany({ where: { paper: { courseId } }, select: { questionText: true } });
     const counts = new Map<string, number>();
-    const norm = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    for (const row of allTexts) counts.set(norm(row.questionText), (counts.get(norm(row.questionText)) ?? 0) + 1);
+    for (const row of allTexts) counts.set(normalizeText(row.questionText), (counts.get(normalizeText(row.questionText)) ?? 0) + 1);
 
     return {
-      questions: rows.map((row) => ({ ...row, marks: Number(row.marks), usedCount: counts.get(norm(row.questionText)) ?? 1 })),
+      questions: rows.map((row) => ({ ...row, marks: Number(row.marks), usedCount: counts.get(normalizeText(row.questionText)) ?? 1 })),
       topics: topics.map((t) => t.topic!).sort(),
       bloomLevels: blooms.map((b) => b.bloomLevel!),
     };
