@@ -12,6 +12,7 @@ import { auditService } from "../audit.service";
 import { addDays, DAY_NAMES, isValidIsoDate, MAX_EVENT_DAYS, MAX_TERM_DAYS, spanDays, todayIso, toMinutes } from "./dates";
 import { findFreeSlots, generateSessions } from "./sessionGenerator";
 import { buildIcs } from "./ics";
+import { matchCourse, normalizeText } from "../../utils/textMatch";
 import { detectClashes } from "./clashes";
 import { computeWorkload } from "./workload";
 import { departmentRoutineService } from "./departmentRoutine.service";
@@ -153,10 +154,7 @@ async function matchCourseId(facultyId: number, label: string, explicit?: number
     return course.id;
   }
   const courses = await prisma.course.findMany({ where: { facultyId }, select: { id: true, courseCode: true } });
-  const norm = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const target = norm(label);
-  const hit = courses.find((c) => target.startsWith(norm(c.courseCode)) || target.includes(norm(c.courseCode)));
-  return hit?.id ?? null;
+  return matchCourse(courses, label)?.id ?? null;
 }
 
 async function regenerate(termId: number) {
@@ -533,11 +531,10 @@ export const scheduleService = {
 
     const sessions = await prisma.classSession.findMany({ where: { termId: term.id, courseId, kind: { in: ["LECTURE", "LAB", "TUTORIAL", "OTHER"] } }, orderBy: [{ date: "asc" }, { startTime: "asc" }] });
     const today = todayIso();
-    const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const covered = new Set<string>();
-    for (const s of sessions) for (const t of (s.coveredTopics as string[] | null) ?? []) covered.add(norm(t));
-    const coveredTopics = plannedTopics.filter((t) => covered.has(norm(t)));
-    const remainingTopics = plannedTopics.filter((t) => !covered.has(norm(t)));
+    for (const s of sessions) for (const t of (s.coveredTopics as string[] | null) ?? []) covered.add(normalizeText(t));
+    const coveredTopics = plannedTopics.filter((t) => covered.has(normalizeText(t)));
+    const remainingTopics = plannedTopics.filter((t) => !covered.has(normalizeText(t)));
     const teaching = sessions.filter((s) => ["SCHEDULED", "MAKEUP", "HELD"].includes(s.status));
     const held = sessions.filter((s) => s.status === "HELD").length;
     const past = teaching.filter((s) => s.date < today).length;
