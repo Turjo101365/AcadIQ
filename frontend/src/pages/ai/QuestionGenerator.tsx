@@ -24,19 +24,7 @@ import { Badge } from "../../components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
 import { aiService, GeneratedQuestionItem, SavedGeneratedQuestion } from "../../services/aiService";
 import { apiErrorMessage } from "../../services/api";
-
-const QUESTION_TYPES = [
-  "MCQ",
-  "Short Answer",
-  "Descriptive",
-  "True/False",
-  "Viva",
-  "Conceptual",
-  "Application-based",
-  "Mixed",
-];
-
-const DIFFICULTIES = ["Easy", "Medium", "Hard", "Mixed"];
+import { QUESTION_TYPES, DIFFICULTIES } from "../../components/ai/generator/options";
 
 export default function QuestionGenerator() {
   const queryClient = useQueryClient();
