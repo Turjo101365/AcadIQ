@@ -4,6 +4,7 @@ import { AppError } from "../../middleware/error.middleware";
 import { success } from "../../utils/apiResponse";
 import { prisma } from "../../database/prismaClient";
 import { unlinkSafely } from "../../utils/unlinkSafely";
+import { requireOwnDocument } from "../../services/ownDocument";
 
 export const documentActions = {
   /**
@@ -16,6 +17,7 @@ export const documentActions = {
         throw new AppError("Invalid document ID", 400);
       }
 
+      await requireOwnDocument(id, req.user?.userId);
       const doc = await prisma.document.findUnique({
         where: { id },
         select: {
@@ -61,18 +63,14 @@ export const documentActions = {
         throw new AppError("Invalid document ID", 400);
       }
 
+      await requireOwnDocument(id, req.user?.userId);
       const doc = await prisma.document.findUnique({
         where: { id },
-        select: { id: true, filePath: true, userId: true },
+        select: { id: true, filePath: true },
       });
 
       if (!doc) {
         throw new AppError("Document not found", 404);
-      }
-
-      // Check ownership if user is logged in
-      if (req.user?.userId && doc.userId && doc.userId !== req.user.userId) {
-        throw new AppError("You do not have permission to delete this document", 403);
       }
 
       // Remove physical file
