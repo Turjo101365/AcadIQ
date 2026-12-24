@@ -46,3 +46,13 @@ test("deleting an extra class changes nothing else", async () => {
   assert.equal(rows.has(3), false);
   assert.equal(rows.get(1).status, "RESCHEDULED");
 });
+
+test("the daily email also lists make-up classes that were not logged", async () => {
+  const { digestService } = require("../dist/services/schedule/digest.service");
+  const { scheduleService } = require("../dist/services/schedule/schedule.service");
+  scheduleService.today = async () => ({ term: { id: 5, name: "Fall" }, sessions: [], makeupDebt: 0 });
+  const rows = calendar();
+  prisma.classSession.findMany = async ({ where }) =>
+    [...rows.values()].filter((r) => (where.status.in ?? [where.status]).includes(r.status) && r.date >= where.date.gte && (!where.date.lt || r.date < where.date.lt));
+  assert.deepEqual((await digestService.build(1, "2026-09-18")).unlogged.map((r) => r.id), [2, 3]);
+});

@@ -151,7 +151,7 @@ export const scheduleService = {
 
   async workload(facultyId: number, termId: number) {
     const term = await ownedTerm(facultyId, termId);
-    const sessions = await prisma.classSession.findMany({ where: { termId }, select: { date: true, startTime: true, endTime: true, status: true, courseLabel: true, section: true, kind: true } });
+    const sessions = await prisma.classSession.findMany({ where: { termId }, select: { date: true, startTime: true, endTime: true, status: true, courseLabel: true, section: true, kind: true, rescheduledFromId: true, plannedWeek: true } });
     return { termId, termName: term.name, ...computeWorkload(term, sessions) };
   },
 

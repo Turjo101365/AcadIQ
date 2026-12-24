@@ -72,3 +72,24 @@ test("workload: hours per course/week, weekday split, cancellation rate", () => 
   assert.equal(w.busiestDay, "Tuesday");
   assert.equal(w.heatmap.rows[0].cells[w.heatmap.hours.indexOf(9)], 4);
 });
+
+test("workload: a make-up class still counts as one after it has been logged", () => {
+  const term = { startDate: "2026-09-06", endDate: "2026-10-03" };
+  const sess = (date, status, extra) => ({ date, status, startTime: "09:00", endTime: "10:30", courseLabel: "CSE301", section: "A", kind: "LECTURE", rescheduledFromId: null, plannedWeek: 1, ...extra });
+  const before = [
+    sess("2026-09-06", "HELD"), sess("2026-09-13", "RESCHEDULED"), sess("2026-09-20", "HOLIDAY"), sess("2026-09-27", "SCHEDULED"),
+    sess("2026-09-15", "MAKEUP", { rescheduledFromId: 2 }), // replaces 13 September
+    sess("2026-09-22", "MAKEUP", { plannedWeek: null }), // an extra class added by the teacher
+  ];
+  const logged = before.map((s) => (s.status === "MAKEUP" ? { ...s, status: "HELD" } : s));
+  for (const sessions of [before, logged]) {
+    const w = computeWorkload(term, sessions);
+    assert.equal(w.cancellationRate, 50); // 2 of the 4 timetabled classes
+    assert.equal(w.makeupCoverage, 100);
+    assert.equal(w.perCourse[0].makeups, 2);
+  }
+  // a make-up that was moved again is one lost class with one make-up, a cancelled one covers nothing
+  const moved = [...before.slice(0, 2), sess("2026-09-15", "RESCHEDULED", { rescheduledFromId: 2 }), sess("2026-09-16", "MAKEUP", { rescheduledFromId: 5 })];
+  assert.equal(computeWorkload(term, moved).makeupCoverage, 100);
+  assert.equal(computeWorkload(term, [...before.slice(0, 2), sess("2026-09-15", "CANCELLED", { rescheduledFromId: 2 })]).makeupCoverage, 0);
+});
