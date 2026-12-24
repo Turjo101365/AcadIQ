@@ -1,5 +1,6 @@
 import { Prisma, Priority, ReportType } from "@prisma/client";
 import { prisma } from "./prismaClient";
+import { seedCoMapping } from "./demo/coMapping";
 import { saveOutcomes } from "./demo/outcomes";
 import { recordHistory } from "./demo/history";
 
@@ -223,11 +224,6 @@ export async function seedDatasets() {
     // Seed Question CO Mappings & Recommendations: DBMS Midterm
     // ------------------------------------------------------------------------
     console.log(`Seeding Question CO Mappings & Recommendations for DBMS Midterm...`);
-    const dbmsMidtermQuestions = await prisma.question.findMany({
-      where: { paperId: dbmsMidterm.id },
-      orderBy: { sequenceNumber: "asc" },
-    });
-
     const dbmsMidtermMappings = [
       {
         sequenceNumber: 1,
@@ -290,121 +286,32 @@ export async function seedDatasets() {
       },
     ];
 
-    let dbmsMidtermCoReport = await prisma.analysisReport.findFirst({
-      where: {
-        facultyId: user.id,
-        courseId: dbmsCourse.id,
-        questionPaperId: dbmsMidterm.id,
-        reportType: ReportType.CO_MAPPING,
+    await seedCoMapping({
+      facultyId: user.id,
+      courseId: dbmsCourse.id,
+      paperId: dbmsMidterm.id,
+      outcomes: dbmsCODefs,
+      outcomeIds: dbmsCOMap,
+      mappings: dbmsMidtermMappings,
+      recommendations: dbmsMidtermRecommendations,
+      result: {
+        qualityScore: 86,
+        coverage: { CO1: 100, CO2: 100, CO3: 100, CO4: 0 },
+        coveragePercentage: 75,
+        missingOutcomes: ["CO4"],
+        issues: [
+          {
+            severity: "HIGH",
+            message: "CO4 (Relational Normalization) has 0% coverage in the Midterm examination.",
+          },
+        ],
+        explanation: {
+          decision: "Exam adequately covers transactions (CO1), concurrency control (CO2), and storage indexing (CO3), but omits normalization theory (CO4).",
+          reason: "All 5 questions mapped with high AI confidence (>0.90). CO4 requires formative evaluation prior to final exams.",
+          confidence: 94.0,
+        },
       },
     });
-
-    const dbmsMidtermCoResultJson = {
-      qualityScore: 86,
-      courseOutcomes: dbmsCODefs,
-      questionCOMap: dbmsMidtermMappings.map((m) => {
-        const q = dbmsMidtermQuestions.find((item) => item.sequenceNumber === m.sequenceNumber)!;
-        return {
-          questionId: q.id,
-          courseOutcome: m.outcomeCode,
-          strength: m.strength,
-          decision: m.decision,
-          reason: m.reason,
-          confidence: m.confidence,
-        };
-      }),
-      mappings: dbmsMidtermMappings.map((m) => {
-        const q = dbmsMidtermQuestions.find((item) => item.sequenceNumber === m.sequenceNumber)!;
-        return {
-          questionId: q.id,
-          courseOutcome: m.outcomeCode,
-          strength: m.strength,
-          rationale: m.reason,
-        };
-      }),
-      coverage: { CO1: 100, CO2: 100, CO3: 100, CO4: 0 },
-      coveragePercentage: 75,
-      missingOutcomes: ["CO4"],
-      unmappedQuestionIds: [],
-      issues: [
-        {
-          severity: "HIGH",
-          message: "CO4 (Relational Normalization) has 0% coverage in the Midterm examination.",
-        },
-      ],
-      recommendations: dbmsMidtermRecommendations.map((r) => ({ message: r.message, priority: r.priority })),
-      explanation: {
-        decision: "Exam adequately covers transactions (CO1), concurrency control (CO2), and storage indexing (CO3), but omits normalization theory (CO4).",
-        reason: "All 5 questions mapped with high AI confidence (>0.90). CO4 requires formative evaluation prior to final exams.",
-        confidence: 94.0,
-      },
-    };
-
-    if (!dbmsMidtermCoReport) {
-      dbmsMidtermCoReport = await prisma.analysisReport.create({
-        data: {
-          facultyId: user.id,
-          courseId: dbmsCourse.id,
-          questionPaperId: dbmsMidterm.id,
-          reportType: ReportType.CO_MAPPING,
-          resultJson: dbmsMidtermCoResultJson as Prisma.InputJsonValue,
-          explanation: {
-            create: {
-              module: "CO_MAPPING",
-              decision: dbmsMidtermCoResultJson.explanation.decision,
-              reason: dbmsMidtermCoResultJson.explanation.reason,
-              confidence: dbmsMidtermCoResultJson.explanation.confidence,
-            },
-          },
-        },
-      });
-    }
-
-    // Insert Question CO Mappings for DBMS Midterm
-    for (const m of dbmsMidtermMappings) {
-      const q = dbmsMidtermQuestions.find((item) => item.sequenceNumber === m.sequenceNumber);
-      const coId = dbmsCOMap.get(m.outcomeCode);
-      if (q && coId) {
-        await prisma.questionCOMapping.upsert({
-          where: {
-            reportId_questionId_courseOutcomeId: {
-              reportId: dbmsMidtermCoReport.id,
-              questionId: q.id,
-              courseOutcomeId: coId,
-            },
-          },
-          update: {
-            strength: m.strength,
-            decision: m.decision,
-            reason: m.reason,
-            confidence: m.confidence,
-          },
-          create: {
-            reportId: dbmsMidtermCoReport.id,
-            questionId: q.id,
-            courseOutcomeId: coId,
-            strength: m.strength,
-            decision: m.decision,
-            reason: m.reason,
-            confidence: m.confidence,
-          },
-        });
-      }
-    }
-
-    // Insert Recommendations for DBMS Midterm CO Mapping
-    const existingDbmsMidtermRecs = await prisma.recommendation.findMany({
-      where: { reportId: dbmsMidtermCoReport.id },
-    });
-    if (existingDbmsMidtermRecs.length === 0) {
-      await prisma.recommendation.createMany({
-        data: dbmsMidtermRecommendations.map((r) => ({
-          reportId: dbmsMidtermCoReport.id,
-          message: r.message,
-          priority: r.priority,
-        })),
-      });
-    }
 
     // ------------------------------------------------------------------------
     // Seed Exam Quality Report: DBMS Midterm
@@ -522,11 +429,6 @@ export async function seedDatasets() {
     // Seed Question CO Mappings & Recommendations: DBMS Final
     // ------------------------------------------------------------------------
     console.log(`Seeding Question CO Mappings & Recommendations for DBMS Final...`);
-    const dbmsFinalQuestions = await prisma.question.findMany({
-      where: { paperId: dbmsFinal.id },
-      orderBy: { sequenceNumber: "asc" },
-    });
-
     const dbmsFinalMappings = [
       {
         sequenceNumber: 1,
@@ -569,119 +471,32 @@ export async function seedDatasets() {
       },
     ];
 
-    let dbmsFinalCoReport = await prisma.analysisReport.findFirst({
-      where: {
-        facultyId: user.id,
-        courseId: dbmsCourse.id,
-        questionPaperId: dbmsFinal.id,
-        reportType: ReportType.CO_MAPPING,
+    await seedCoMapping({
+      facultyId: user.id,
+      courseId: dbmsCourse.id,
+      paperId: dbmsFinal.id,
+      outcomes: dbmsCODefs,
+      outcomeIds: dbmsCOMap,
+      mappings: dbmsFinalMappings,
+      recommendations: dbmsFinalRecommendations,
+      result: {
+        qualityScore: 90,
+        coverage: { CO1: 100, CO2: 0, CO3: 100, CO4: 100 },
+        coveragePercentage: 75,
+        missingOutcomes: ["CO2"],
+        issues: [
+          {
+            severity: "MEDIUM",
+            message: "CO2 (Concurrency Control) was thoroughly tested in Midterm but is omitted from Final.",
+          },
+        ],
+        explanation: {
+          decision: "Final exam heavily targets high-level synthesis: schema normalization (CO4), crash recovery (CO3), and isolation (CO1).",
+          reason: "All 3 comprehensive questions mapped to their respective outcomes with >93% AI confidence.",
+          confidence: 95.0,
+        },
       },
     });
-
-    const dbmsFinalCoResultJson = {
-      qualityScore: 90,
-      courseOutcomes: dbmsCODefs,
-      questionCOMap: dbmsFinalMappings.map((m) => {
-        const q = dbmsFinalQuestions.find((item) => item.sequenceNumber === m.sequenceNumber)!;
-        return {
-          questionId: q.id,
-          courseOutcome: m.outcomeCode,
-          strength: m.strength,
-          decision: m.decision,
-          reason: m.reason,
-          confidence: m.confidence,
-        };
-      }),
-      mappings: dbmsFinalMappings.map((m) => {
-        const q = dbmsFinalQuestions.find((item) => item.sequenceNumber === m.sequenceNumber)!;
-        return {
-          questionId: q.id,
-          courseOutcome: m.outcomeCode,
-          strength: m.strength,
-          rationale: m.reason,
-        };
-      }),
-      coverage: { CO1: 100, CO2: 0, CO3: 100, CO4: 100 },
-      coveragePercentage: 75,
-      missingOutcomes: ["CO2"],
-      unmappedQuestionIds: [],
-      issues: [
-        {
-          severity: "MEDIUM",
-          message: "CO2 (Concurrency Control) was thoroughly tested in Midterm but is omitted from Final.",
-        },
-      ],
-      recommendations: dbmsFinalRecommendations.map((r) => ({ message: r.message, priority: r.priority })),
-      explanation: {
-        decision: "Final exam heavily targets high-level synthesis: schema normalization (CO4), crash recovery (CO3), and isolation (CO1).",
-        reason: "All 3 comprehensive questions mapped to their respective outcomes with >93% AI confidence.",
-        confidence: 95.0,
-      },
-    };
-
-    if (!dbmsFinalCoReport) {
-      dbmsFinalCoReport = await prisma.analysisReport.create({
-        data: {
-          facultyId: user.id,
-          courseId: dbmsCourse.id,
-          questionPaperId: dbmsFinal.id,
-          reportType: ReportType.CO_MAPPING,
-          resultJson: dbmsFinalCoResultJson as Prisma.InputJsonValue,
-          explanation: {
-            create: {
-              module: "CO_MAPPING",
-              decision: dbmsFinalCoResultJson.explanation.decision,
-              reason: dbmsFinalCoResultJson.explanation.reason,
-              confidence: dbmsFinalCoResultJson.explanation.confidence,
-            },
-          },
-        },
-      });
-    }
-
-    for (const m of dbmsFinalMappings) {
-      const q = dbmsFinalQuestions.find((item) => item.sequenceNumber === m.sequenceNumber);
-      const coId = dbmsCOMap.get(m.outcomeCode);
-      if (q && coId) {
-        await prisma.questionCOMapping.upsert({
-          where: {
-            reportId_questionId_courseOutcomeId: {
-              reportId: dbmsFinalCoReport.id,
-              questionId: q.id,
-              courseOutcomeId: coId,
-            },
-          },
-          update: {
-            strength: m.strength,
-            decision: m.decision,
-            reason: m.reason,
-            confidence: m.confidence,
-          },
-          create: {
-            reportId: dbmsFinalCoReport.id,
-            questionId: q.id,
-            courseOutcomeId: coId,
-            strength: m.strength,
-            decision: m.decision,
-            reason: m.reason,
-            confidence: m.confidence,
-          },
-        });
-      }
-    }
-
-    const existingDbmsFinalRecs = await prisma.recommendation.findMany({
-      where: { reportId: dbmsFinalCoReport.id },
-    });
-    if (existingDbmsFinalRecs.length === 0) {
-      await prisma.recommendation.createMany({
-        data: dbmsFinalRecommendations.map((r) => ({
-          reportId: dbmsFinalCoReport.id,
-          message: r.message,
-          priority: r.priority,
-        })),
-      });
-    }
 
     // ------------------------------------------------------------------------
     // 2. OS Dataset Course (Operating Systems)
@@ -872,11 +687,6 @@ export async function seedDatasets() {
     // Seed Question CO Mappings & Recommendations: OS Midterm
     // ------------------------------------------------------------------------
     console.log(`Seeding Question CO Mappings & Recommendations for OS Midterm...`);
-    const osMidtermQuestions = await prisma.question.findMany({
-      where: { paperId: osMidterm.id },
-      orderBy: { sequenceNumber: "asc" },
-    });
-
     const osMidtermMappings = [
       {
         sequenceNumber: 1,
@@ -931,119 +741,32 @@ export async function seedDatasets() {
       },
     ];
 
-    let osMidtermCoReport = await prisma.analysisReport.findFirst({
-      where: {
-        facultyId: user.id,
-        courseId: osCourse.id,
-        questionPaperId: osMidterm.id,
-        reportType: ReportType.CO_MAPPING,
+    await seedCoMapping({
+      facultyId: user.id,
+      courseId: osCourse.id,
+      paperId: osMidterm.id,
+      outcomes: osCODefs,
+      outcomeIds: osCOMap,
+      mappings: osMidtermMappings,
+      recommendations: osMidtermRecommendations,
+      result: {
+        qualityScore: 85,
+        coverage: { CO1: 100, CO2: 0, CO3: 100, CO4: 0 },
+        coveragePercentage: 50,
+        missingOutcomes: ["CO2", "CO4"],
+        issues: [
+          {
+            severity: "HIGH",
+            message: "Virtual Memory (CO2) and File Systems (CO4) have 0% coverage in the Midterm examination.",
+          },
+        ],
+        explanation: {
+          decision: "Midterm thoroughly tests CPU scheduling (CO1) and semaphore synchronization (CO3). Virtual memory & file systems deferred to final.",
+          reason: "Strong code synthesis and application questions mapped with high confidence (>0.90).",
+          confidence: 93.0,
+        },
       },
     });
-
-    const osMidtermCoResultJson = {
-      qualityScore: 85,
-      courseOutcomes: osCODefs,
-      questionCOMap: osMidtermMappings.map((m) => {
-        const q = osMidtermQuestions.find((item) => item.sequenceNumber === m.sequenceNumber)!;
-        return {
-          questionId: q.id,
-          courseOutcome: m.outcomeCode,
-          strength: m.strength,
-          decision: m.decision,
-          reason: m.reason,
-          confidence: m.confidence,
-        };
-      }),
-      mappings: osMidtermMappings.map((m) => {
-        const q = osMidtermQuestions.find((item) => item.sequenceNumber === m.sequenceNumber)!;
-        return {
-          questionId: q.id,
-          courseOutcome: m.outcomeCode,
-          strength: m.strength,
-          rationale: m.reason,
-        };
-      }),
-      coverage: { CO1: 100, CO2: 0, CO3: 100, CO4: 0 },
-      coveragePercentage: 50,
-      missingOutcomes: ["CO2", "CO4"],
-      unmappedQuestionIds: [],
-      issues: [
-        {
-          severity: "HIGH",
-          message: "Virtual Memory (CO2) and File Systems (CO4) have 0% coverage in the Midterm examination.",
-        },
-      ],
-      recommendations: osMidtermRecommendations.map((r) => ({ message: r.message, priority: r.priority })),
-      explanation: {
-        decision: "Midterm thoroughly tests CPU scheduling (CO1) and semaphore synchronization (CO3). Virtual memory & file systems deferred to final.",
-        reason: "Strong code synthesis and application questions mapped with high confidence (>0.90).",
-        confidence: 93.0,
-      },
-    };
-
-    if (!osMidtermCoReport) {
-      osMidtermCoReport = await prisma.analysisReport.create({
-        data: {
-          facultyId: user.id,
-          courseId: osCourse.id,
-          questionPaperId: osMidterm.id,
-          reportType: ReportType.CO_MAPPING,
-          resultJson: osMidtermCoResultJson as Prisma.InputJsonValue,
-          explanation: {
-            create: {
-              module: "CO_MAPPING",
-              decision: osMidtermCoResultJson.explanation.decision,
-              reason: osMidtermCoResultJson.explanation.reason,
-              confidence: osMidtermCoResultJson.explanation.confidence,
-            },
-          },
-        },
-      });
-    }
-
-    for (const m of osMidtermMappings) {
-      const q = osMidtermQuestions.find((item) => item.sequenceNumber === m.sequenceNumber);
-      const coId = osCOMap.get(m.outcomeCode);
-      if (q && coId) {
-        await prisma.questionCOMapping.upsert({
-          where: {
-            reportId_questionId_courseOutcomeId: {
-              reportId: osMidtermCoReport.id,
-              questionId: q.id,
-              courseOutcomeId: coId,
-            },
-          },
-          update: {
-            strength: m.strength,
-            decision: m.decision,
-            reason: m.reason,
-            confidence: m.confidence,
-          },
-          create: {
-            reportId: osMidtermCoReport.id,
-            questionId: q.id,
-            courseOutcomeId: coId,
-            strength: m.strength,
-            decision: m.decision,
-            reason: m.reason,
-            confidence: m.confidence,
-          },
-        });
-      }
-    }
-
-    const existingOsMidtermRecs = await prisma.recommendation.findMany({
-      where: { reportId: osMidtermCoReport.id },
-    });
-    if (existingOsMidtermRecs.length === 0) {
-      await prisma.recommendation.createMany({
-        data: osMidtermRecommendations.map((r) => ({
-          reportId: osMidtermCoReport.id,
-          message: r.message,
-          priority: r.priority,
-        })),
-      });
-    }
 
     // ------------------------------------------------------------------------
     // Seed Exam Quality Report: OS Midterm
@@ -1158,11 +881,6 @@ export async function seedDatasets() {
     // Seed Question CO Mappings & Recommendations: OS Final
     // ------------------------------------------------------------------------
     console.log(`Seeding Question CO Mappings & Recommendations for OS Final...`);
-    const osFinalQuestions = await prisma.question.findMany({
-      where: { paperId: osFinal.id },
-      orderBy: { sequenceNumber: "asc" },
-    });
-
     const osFinalMappings = [
       {
         sequenceNumber: 1,
@@ -1205,119 +923,32 @@ export async function seedDatasets() {
       },
     ];
 
-    let osFinalCoReport = await prisma.analysisReport.findFirst({
-      where: {
-        facultyId: user.id,
-        courseId: osCourse.id,
-        questionPaperId: osFinal.id,
-        reportType: ReportType.CO_MAPPING,
+    await seedCoMapping({
+      facultyId: user.id,
+      courseId: osCourse.id,
+      paperId: osFinal.id,
+      outcomes: osCODefs,
+      outcomeIds: osCOMap,
+      mappings: osFinalMappings,
+      recommendations: osFinalRecommendations,
+      result: {
+        qualityScore: 88,
+        coverage: { CO1: 0, CO2: 100, CO3: 0, CO4: 100 },
+        coveragePercentage: 50,
+        missingOutcomes: ["CO1", "CO3"],
+        issues: [
+          {
+            severity: "LOW",
+            message: "CO1 and CO3 were comprehensively tested in Midterm; Final focuses on Memory & Storage.",
+          },
+        ],
+        explanation: {
+          decision: "Final examination effectively evaluates Virtual Memory (CO2) and File Systems (CO4).",
+          reason: "Page replacement and TLB address translation questions provide deep analytical rigor.",
+          confidence: 95.0,
+        },
       },
     });
-
-    const osFinalCoResultJson = {
-      qualityScore: 88,
-      courseOutcomes: osCODefs,
-      questionCOMap: osFinalMappings.map((m) => {
-        const q = osFinalQuestions.find((item) => item.sequenceNumber === m.sequenceNumber)!;
-        return {
-          questionId: q.id,
-          courseOutcome: m.outcomeCode,
-          strength: m.strength,
-          decision: m.decision,
-          reason: m.reason,
-          confidence: m.confidence,
-        };
-      }),
-      mappings: osFinalMappings.map((m) => {
-        const q = osFinalQuestions.find((item) => item.sequenceNumber === m.sequenceNumber)!;
-        return {
-          questionId: q.id,
-          courseOutcome: m.outcomeCode,
-          strength: m.strength,
-          rationale: m.reason,
-        };
-      }),
-      coverage: { CO1: 0, CO2: 100, CO3: 0, CO4: 100 },
-      coveragePercentage: 50,
-      missingOutcomes: ["CO1", "CO3"],
-      unmappedQuestionIds: [],
-      issues: [
-        {
-          severity: "LOW",
-          message: "CO1 and CO3 were comprehensively tested in Midterm; Final focuses on Memory & Storage.",
-        },
-      ],
-      recommendations: osFinalRecommendations.map((r) => ({ message: r.message, priority: r.priority })),
-      explanation: {
-        decision: "Final examination effectively evaluates Virtual Memory (CO2) and File Systems (CO4).",
-        reason: "Page replacement and TLB address translation questions provide deep analytical rigor.",
-        confidence: 95.0,
-      },
-    };
-
-    if (!osFinalCoReport) {
-      osFinalCoReport = await prisma.analysisReport.create({
-        data: {
-          facultyId: user.id,
-          courseId: osCourse.id,
-          questionPaperId: osFinal.id,
-          reportType: ReportType.CO_MAPPING,
-          resultJson: osFinalCoResultJson as Prisma.InputJsonValue,
-          explanation: {
-            create: {
-              module: "CO_MAPPING",
-              decision: osFinalCoResultJson.explanation.decision,
-              reason: osFinalCoResultJson.explanation.reason,
-              confidence: osFinalCoResultJson.explanation.confidence,
-            },
-          },
-        },
-      });
-    }
-
-    for (const m of osFinalMappings) {
-      const q = osFinalQuestions.find((item) => item.sequenceNumber === m.sequenceNumber);
-      const coId = osCOMap.get(m.outcomeCode);
-      if (q && coId) {
-        await prisma.questionCOMapping.upsert({
-          where: {
-            reportId_questionId_courseOutcomeId: {
-              reportId: osFinalCoReport.id,
-              questionId: q.id,
-              courseOutcomeId: coId,
-            },
-          },
-          update: {
-            strength: m.strength,
-            decision: m.decision,
-            reason: m.reason,
-            confidence: m.confidence,
-          },
-          create: {
-            reportId: osFinalCoReport.id,
-            questionId: q.id,
-            courseOutcomeId: coId,
-            strength: m.strength,
-            decision: m.decision,
-            reason: m.reason,
-            confidence: m.confidence,
-          },
-        });
-      }
-    }
-
-    const existingOsFinalRecs = await prisma.recommendation.findMany({
-      where: { reportId: osFinalCoReport.id },
-    });
-    if (existingOsFinalRecs.length === 0) {
-      await prisma.recommendation.createMany({
-        data: osFinalRecommendations.map((r) => ({
-          reportId: osFinalCoReport.id,
-          message: r.message,
-          priority: r.priority,
-        })),
-      });
-    }
   }
 
   console.log("\nSuccessfully seeded BeSTRaP and OS Datasets with Question CO Mappings and Recommendations into database!");
