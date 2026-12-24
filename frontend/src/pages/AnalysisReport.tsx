@@ -34,7 +34,6 @@ import QuestionReviewTable from "../components/reports/QuestionReviewTable";
 import RecommendationCard from "../components/reports/RecommendationCard";
 import TopicCoverageTable from "../components/reports/TopicCoverageTable";
 import SimilarityMatchTable from "../components/reports/SimilarityMatchTable";
-import ReliabilityCard from "../components/reports/ReliabilityCard";
 import ProvenancePanel from "../components/reports/ProvenancePanel";
 import GeneratedPaperReport from "../components/reports/GeneratedPaperReport";
 import OutcomeMappingTable from "../components/reports/OutcomeMappingTable";
@@ -57,12 +56,9 @@ import {
   AnalysisReport as AnalysisReportRecord,
 } from "../types";
 import { ResolvedQuestion, buildQuestionLookup } from "../components/reports/reportQuestions";
+import { DecisionContractCard } from "../components/reports/DecisionContractCard";
 
 const REPORT_ORDER = ["EXAM_QUALITY", "SYLLABUS_COVERAGE", "QUESTION_REVIEW", "CO_MAPPING", "QUESTION_SIMILARITY"];
-
-function DecisionContractCard({ explanation }: { explanation: AIExplanation }) {
-  return <ReliabilityCard explanation={explanation} />;
-}
 
 export default function AnalysisReport() {
   const { id } = useParams<{ id: string }>();
