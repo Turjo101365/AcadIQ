@@ -1,5 +1,6 @@
 import { Prisma, Priority, ReportType } from "@prisma/client";
 import { prisma } from "./prismaClient";
+import { saveOutcomes } from "./demo/outcomes";
 import { recordHistory } from "./demo/history";
 
 export async function seedDatasets() {
@@ -48,24 +49,7 @@ export async function seedDatasets() {
       { code: "CO4", description: "Apply normalization theory to decompose relational schemas up to 3NF and BCNF." },
     ];
 
-    const dbmsCOMap = new Map<string, number>();
-    for (const co of dbmsCODefs) {
-      const outcome = await prisma.courseOutcome.upsert({
-        where: {
-          courseId_code: {
-            courseId: dbmsCourse.id,
-            code: co.code,
-          },
-        },
-        update: { description: co.description },
-        create: {
-          courseId: dbmsCourse.id,
-          code: co.code,
-          description: co.description,
-        },
-      });
-      dbmsCOMap.set(outcome.code, outcome.id);
-    }
+    const dbmsCOMap = await saveOutcomes(dbmsCourse.id, dbmsCODefs);
 
     // DBMS Midterm Paper
     let dbmsMidterm = await prisma.questionPaper.findFirst({
@@ -731,24 +715,7 @@ export async function seedDatasets() {
       { code: "CO4", description: "Understand file system allocation schemes (Inodes), disk scheduling, and I/O management." },
     ];
 
-    const osCOMap = new Map<string, number>();
-    for (const co of osCODefs) {
-      const outcome = await prisma.courseOutcome.upsert({
-        where: {
-          courseId_code: {
-            courseId: osCourse.id,
-            code: co.code,
-          },
-        },
-        update: { description: co.description },
-        create: {
-          courseId: osCourse.id,
-          code: co.code,
-          description: co.description,
-        },
-      });
-      osCOMap.set(outcome.code, outcome.id);
-    }
+    const osCOMap = await saveOutcomes(osCourse.id, osCODefs);
 
     // OS Midterm Paper
     let osMidterm = await prisma.questionPaper.findFirst({
