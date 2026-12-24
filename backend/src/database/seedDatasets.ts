@@ -1,5 +1,6 @@
 import { Prisma, Priority, ReportType } from "@prisma/client";
 import { prisma } from "./prismaClient";
+import { recordHistory } from "./demo/history";
 
 export async function seedDatasets() {
   console.log("Starting dataset seeding for BeSTRaP and OS Datasets (including CO Mappings and Recommendations)...");
@@ -131,24 +132,7 @@ export async function seedDatasets() {
       });
     }
 
-    // Populate QuestionHistory for DBMS Midterm
-    for (const q of dbmsMidterm.questions) {
-      await prisma.questionHistory.upsert({
-        where: { sourceQuestionId: q.id },
-        update: {
-          questionText: q.questionText,
-          semester: "Spring 2024",
-          year: 2024,
-        },
-        create: {
-          courseId: dbmsCourse.id,
-          sourceQuestionId: q.id,
-          questionText: q.questionText,
-          semester: "Spring 2024",
-          year: 2024,
-        },
-      });
-    }
+    await recordHistory(dbmsCourse.id, dbmsMidterm);
 
     // DBMS Final Paper
     let dbmsFinal = await prisma.questionPaper.findFirst({
@@ -199,24 +183,7 @@ export async function seedDatasets() {
       });
     }
 
-    // Populate QuestionHistory for DBMS Final
-    for (const q of dbmsFinal.questions) {
-      await prisma.questionHistory.upsert({
-        where: { sourceQuestionId: q.id },
-        update: {
-          questionText: q.questionText,
-          semester: "Spring 2024",
-          year: 2024,
-        },
-        create: {
-          courseId: dbmsCourse.id,
-          sourceQuestionId: q.id,
-          questionText: q.questionText,
-          semester: "Spring 2024",
-          year: 2024,
-        },
-      });
-    }
+    await recordHistory(dbmsCourse.id, dbmsFinal);
 
     // Rubric & Sample Student Answers for DBMS
     let dbmsRubric = await prisma.rubric.findFirst({
@@ -840,23 +807,7 @@ export async function seedDatasets() {
       });
     }
 
-    for (const q of osMidterm.questions) {
-      await prisma.questionHistory.upsert({
-        where: { sourceQuestionId: q.id },
-        update: {
-          questionText: q.questionText,
-          semester: "Spring 2024",
-          year: 2024,
-        },
-        create: {
-          courseId: osCourse.id,
-          sourceQuestionId: q.id,
-          questionText: q.questionText,
-          semester: "Spring 2024",
-          year: 2024,
-        },
-      });
-    }
+    await recordHistory(osCourse.id, osMidterm);
 
     // OS Final Paper
     let osFinal = await prisma.questionPaper.findFirst({
@@ -907,23 +858,7 @@ export async function seedDatasets() {
       });
     }
 
-    for (const q of osFinal.questions) {
-      await prisma.questionHistory.upsert({
-        where: { sourceQuestionId: q.id },
-        update: {
-          questionText: q.questionText,
-          semester: "Spring 2024",
-          year: 2024,
-        },
-        create: {
-          courseId: osCourse.id,
-          sourceQuestionId: q.id,
-          questionText: q.questionText,
-          semester: "Spring 2024",
-          year: 2024,
-        },
-      });
-    }
+    await recordHistory(osCourse.id, osFinal);
 
     // OS Rubric & Student Answers
     let osRubric = await prisma.rubric.findFirst({
