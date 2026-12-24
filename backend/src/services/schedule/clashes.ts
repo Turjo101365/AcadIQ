@@ -1,4 +1,5 @@
 import { addDays, dayOfWeek, overlaps } from "./dates";
+import { normalizeText } from "../../utils/textMatch";
 
 export interface ClashEvent {
   id: number;
@@ -119,16 +120,15 @@ export function detectClashes(events: ClashEvent[], sessions: ClashSession[]): C
   }
 
   // Rule 5: assessment date arrives before the topics planned for that course have been logged as covered.
-  const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   for (const a of assessments) {
     if (!a.courseId) continue;
     const courseSessions = sessions.filter((s) => s.courseId === a.courseId);
-    const covered = new Set(courseSessions.flatMap((s) => s.coveredTopics ?? []).map(norm));
+    const covered = new Set(courseSessions.flatMap((s) => s.coveredTopics ?? []).map(normalizeText));
     const plannedBefore = courseSessions.filter((s) => s.date < a.date && ["SCHEDULED", "MAKEUP", "HELD"].includes(s.status)).flatMap((s) => s.plannedTopics ?? []);
     const pastUncovered = courseSessions
       .filter((s) => s.date < a.date && s.status !== "HELD" && ["SCHEDULED", "CANCELLED", "HOLIDAY"].includes(s.status))
       .flatMap((s) => s.plannedTopics ?? [])
-      .filter((t) => !covered.has(norm(t)));
+      .filter((t) => !covered.has(normalizeText(t)));
     if (!plannedBefore.length || !pastUncovered.length) continue;
     const unique = [...new Set(pastUncovered)];
     clashes.push({

@@ -47,6 +47,15 @@ test("clash: assessment before planned topics were logged as covered → LOW", (
   assert.ok(!/Sets/.test(low.message));
 });
 
+test("clash: a covered Bangla topic does not hide the others", () => {
+  const sessions = [
+    sess(1, { date: "2026-09-13", status: "HELD", courseId: 1, plannedTopics: ["সেট"], coveredTopics: ["সেট"] }),
+    sess(2, { date: "2026-09-15", status: "CANCELLED", courseId: 1, plannedTopics: ["ফাংশন"] }),
+  ];
+  const low = detectClashes([ev(1, { courseId: 1 })], sessions).find((c) => c.rule === "UNTAUGHT_TOPICS");
+  assert.match(low?.message ?? "", /ফাংশন/);
+});
+
 test("workload: hours per course/week, weekday split, cancellation rate", () => {
   const term = { startDate: "2026-09-06", endDate: "2026-10-03" }; // 4 weeks
   const sessions = [];
