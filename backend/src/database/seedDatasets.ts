@@ -1,5 +1,6 @@
 import { Prisma, Priority, ReportType } from "@prisma/client";
 import { prisma } from "./prismaClient";
+import { ensurePaper } from "./demo/papers";
 import { seedExamQuality } from "./demo/examQuality";
 import { seedCoMapping } from "./demo/coMapping";
 import { saveOutcomes } from "./demo/outcomes";
@@ -54,120 +55,94 @@ export async function seedDatasets() {
     const dbmsCOMap = await saveOutcomes(dbmsCourse.id, dbmsCODefs);
 
     // DBMS Midterm Paper
-    let dbmsMidterm = await prisma.questionPaper.findFirst({
-      where: { courseId: dbmsCourse.id, originalName: "BeSTRaP_DBMS_Midterm_Exam_2024.pdf" },
-      include: { questions: true },
-    });
-
-    if (!dbmsMidterm) {
-      dbmsMidterm = await prisma.questionPaper.create({
-        data: {
-          courseId: dbmsCourse.id,
-          year: 2024,
-          semester: "Spring 2024",
-          originalName: "BeSTRaP_DBMS_Midterm_Exam_2024.pdf",
-          filePath: "uploads/bestrap_dbms_midterm_2024.pdf",
-          mimeType: "application/pdf",
-          fileSize: 204800,
-          questions: {
-            create: [
-              {
-                sequenceNumber: 1,
-                questionText:
-                  "Explain the ACID properties of a Database Transaction Management System. Provide concrete transaction scenarios illustrating how Atomicity and Isolation are maintained during system failures and concurrent execution.",
-                marks: 10,
-                topic: "Transaction Processing & ACID",
-                bloomLevel: "Comprehension",
-              },
-              {
-                sequenceNumber: 2,
-                questionText:
-                  "Given the concurrent execution schedule S: r1(X), w1(X), r2(X), r2(Y), w2(Y), w1(Y). Draw the precedence graph for schedule S, determine whether S is conflict serializable, and find an equivalent serial schedule if one exists.",
-                marks: 15,
-                topic: "Serializability & Concurrency",
-                bloomLevel: "Analysis",
-              },
-              {
-                sequenceNumber: 3,
-                questionText:
-                  "Differentiate between Strict Two-Phase Locking (Strict 2PL) and Rigorous Two-Phase Locking (Rigorous 2PL). Explain how each protocol guarantees freedom from cascading aborts/rollbacks.",
-                marks: 10,
-                topic: "Concurrency Control & 2PL",
-                bloomLevel: "Analysis",
-              },
-              {
-                sequenceNumber: 4,
-                questionText:
-                  "Describe the Wait-For Graph (WFG) method for deadlock detection in database transactions. Discuss deadlock prevention strategies including Wait-Die and Wound-Wait schemes.",
-                marks: 10,
-                topic: "Deadlock Management",
-                bloomLevel: "Application",
-              },
-              {
-                sequenceNumber: 5,
-                questionText:
-                  "Explain B+ Tree indexing structure. Compare clustered indexing versus non-clustered indexing in relational database optimization and query execution.",
-                marks: 15,
-                topic: "Indexing & Storage",
-                bloomLevel: "Evaluation",
-              },
-            ],
-          },
+    const dbmsMidterm = await ensurePaper(dbmsCourse.id, {
+      year: 2024,
+      semester: "Spring 2024",
+      originalName: "BeSTRaP_DBMS_Midterm_Exam_2024.pdf",
+      filePath: "uploads/bestrap_dbms_midterm_2024.pdf",
+      mimeType: "application/pdf",
+      fileSize: 204800,
+      questions: [
+        {
+          sequenceNumber: 1,
+          questionText:
+            "Explain the ACID properties of a Database Transaction Management System. Provide concrete transaction scenarios illustrating how Atomicity and Isolation are maintained during system failures and concurrent execution.",
+          marks: 10,
+          topic: "Transaction Processing & ACID",
+          bloomLevel: "Comprehension",
         },
-        include: { questions: true },
-      });
-    }
+        {
+          sequenceNumber: 2,
+          questionText:
+            "Given the concurrent execution schedule S: r1(X), w1(X), r2(X), r2(Y), w2(Y), w1(Y). Draw the precedence graph for schedule S, determine whether S is conflict serializable, and find an equivalent serial schedule if one exists.",
+          marks: 15,
+          topic: "Serializability & Concurrency",
+          bloomLevel: "Analysis",
+        },
+        {
+          sequenceNumber: 3,
+          questionText:
+            "Differentiate between Strict Two-Phase Locking (Strict 2PL) and Rigorous Two-Phase Locking (Rigorous 2PL). Explain how each protocol guarantees freedom from cascading aborts/rollbacks.",
+          marks: 10,
+          topic: "Concurrency Control & 2PL",
+          bloomLevel: "Analysis",
+        },
+        {
+          sequenceNumber: 4,
+          questionText:
+            "Describe the Wait-For Graph (WFG) method for deadlock detection in database transactions. Discuss deadlock prevention strategies including Wait-Die and Wound-Wait schemes.",
+          marks: 10,
+          topic: "Deadlock Management",
+          bloomLevel: "Application",
+        },
+        {
+          sequenceNumber: 5,
+          questionText:
+            "Explain B+ Tree indexing structure. Compare clustered indexing versus non-clustered indexing in relational database optimization and query execution.",
+          marks: 15,
+          topic: "Indexing & Storage",
+          bloomLevel: "Evaluation",
+        },
+      ],
+    });
 
     await recordHistory(dbmsCourse.id, dbmsMidterm);
 
     // DBMS Final Paper
-    let dbmsFinal = await prisma.questionPaper.findFirst({
-      where: { courseId: dbmsCourse.id, originalName: "BeSTRaP_DBMS_Final_Exam_2024.pdf" },
-      include: { questions: true },
-    });
-
-    if (!dbmsFinal) {
-      dbmsFinal = await prisma.questionPaper.create({
-        data: {
-          courseId: dbmsCourse.id,
-          year: 2024,
-          semester: "Spring 2024",
-          originalName: "BeSTRaP_DBMS_Final_Exam_2024.pdf",
-          filePath: "uploads/bestrap_dbms_final_2024.pdf",
-          mimeType: "application/pdf",
-          fileSize: 312000,
-          questions: {
-            create: [
-              {
-                sequenceNumber: 1,
-                questionText:
-                  "Analyze 3rd Normal Form (3NF) vs Boyce-Codd Normal Form (BCNF) schema decomposition. Prove why functional dependency preservation is always guaranteed in 3NF but not always achievable in BCNF.",
-                marks: 15,
-                topic: "Schema Normalization",
-                bloomLevel: "Synthesis",
-              },
-              {
-                sequenceNumber: 2,
-                questionText:
-                  "Explain the ARIES crash recovery algorithm in DBMS. Detail the three main passes: Analysis, Redo, and Undo, and describe how Write-Ahead Logging (WAL) ensures durability.",
-                marks: 15,
-                topic: "Crash Recovery & Logging",
-                bloomLevel: "Comprehension",
-              },
-              {
-                sequenceNumber: 3,
-                questionText:
-                  "Compare SQL Transaction Isolation levels (Read Uncommitted, Read Committed, Repeatable Read, Serializable). Explain Dirty Reads, Non-Repeatable Reads, and Phantom Reads with examples.",
-                marks: 20,
-                topic: "SQL Isolation Levels",
-                bloomLevel: "Application",
-              },
-            ],
-          },
+    const dbmsFinal = await ensurePaper(dbmsCourse.id, {
+      year: 2024,
+      semester: "Spring 2024",
+      originalName: "BeSTRaP_DBMS_Final_Exam_2024.pdf",
+      filePath: "uploads/bestrap_dbms_final_2024.pdf",
+      mimeType: "application/pdf",
+      fileSize: 312000,
+      questions: [
+        {
+          sequenceNumber: 1,
+          questionText:
+            "Analyze 3rd Normal Form (3NF) vs Boyce-Codd Normal Form (BCNF) schema decomposition. Prove why functional dependency preservation is always guaranteed in 3NF but not always achievable in BCNF.",
+          marks: 15,
+          topic: "Schema Normalization",
+          bloomLevel: "Synthesis",
         },
-        include: { questions: true },
-      });
-    }
+        {
+          sequenceNumber: 2,
+          questionText:
+            "Explain the ARIES crash recovery algorithm in DBMS. Detail the three main passes: Analysis, Redo, and Undo, and describe how Write-Ahead Logging (WAL) ensures durability.",
+          marks: 15,
+          topic: "Crash Recovery & Logging",
+          bloomLevel: "Comprehension",
+        },
+        {
+          sequenceNumber: 3,
+          questionText:
+            "Compare SQL Transaction Isolation levels (Read Uncommitted, Read Committed, Repeatable Read, Serializable). Explain Dirty Reads, Non-Repeatable Reads, and Phantom Reads with examples.",
+          marks: 20,
+          topic: "SQL Isolation Levels",
+          bloomLevel: "Application",
+        },
+      ],
+    });
 
     await recordHistory(dbmsCourse.id, dbmsFinal);
 
@@ -494,112 +469,86 @@ export async function seedDatasets() {
     const osCOMap = await saveOutcomes(osCourse.id, osCODefs);
 
     // OS Midterm Paper
-    let osMidterm = await prisma.questionPaper.findFirst({
-      where: { courseId: osCourse.id, originalName: "CityU_OS_Midterm_Exam_2024.pdf" },
-      include: { questions: true },
-    });
-
-    if (!osMidterm) {
-      osMidterm = await prisma.questionPaper.create({
-        data: {
-          courseId: osCourse.id,
-          year: 2024,
-          semester: "Spring 2024",
-          originalName: "CityU_OS_Midterm_Exam_2024.pdf",
-          filePath: "uploads/cityu_os_midterm_2024.pdf",
-          mimeType: "application/pdf",
-          fileSize: 198000,
-          questions: {
-            create: [
-              {
-                sequenceNumber: 1,
-                questionText:
-                  "Consider three processes P1, P2, and P3 arriving at time t=0 with CPU burst times of 8ms, 4ms, and 2ms respectively. Calculate average waiting time and turnaround time for Shortest Job First (SJF) non-preemptive vs Round Robin (time quantum = 3ms).",
-                marks: 15,
-                topic: "CPU Scheduling",
-                bloomLevel: "Application",
-              },
-              {
-                sequenceNumber: 2,
-                questionText:
-                  "Implement a thread-safe solution to the Producer-Consumer Bounded Buffer Problem using POSIX counting semaphores (empty, full) and a mutex lock in C/C++ pseudo-code.",
-                marks: 15,
-                topic: "Process Synchronization & Semaphores",
-                bloomLevel: "Synthesis",
-              },
-              {
-                sequenceNumber: 3,
-                questionText:
-                  "Explain the fundamental architectural differences between User-Level Threads (ULT) and Kernel-Level Threads (KLT). Discuss context switching overhead and blocking behavior in both models.",
-                marks: 10,
-                topic: "Threads & Concurrency",
-                bloomLevel: "Comprehension",
-              },
-              {
-                sequenceNumber: 4,
-                questionText:
-                  "Illustrate the First Readers-Writers Problem using semaphores. Explain how writer starvation can occur and how it can be mitigated using a fair queueing semaphore approach.",
-                marks: 10,
-                topic: "Synchronization Anomalies",
-                bloomLevel: "Analysis",
-              },
-            ],
-          },
+    const osMidterm = await ensurePaper(osCourse.id, {
+      year: 2024,
+      semester: "Spring 2024",
+      originalName: "CityU_OS_Midterm_Exam_2024.pdf",
+      filePath: "uploads/cityu_os_midterm_2024.pdf",
+      mimeType: "application/pdf",
+      fileSize: 198000,
+      questions: [
+        {
+          sequenceNumber: 1,
+          questionText:
+            "Consider three processes P1, P2, and P3 arriving at time t=0 with CPU burst times of 8ms, 4ms, and 2ms respectively. Calculate average waiting time and turnaround time for Shortest Job First (SJF) non-preemptive vs Round Robin (time quantum = 3ms).",
+          marks: 15,
+          topic: "CPU Scheduling",
+          bloomLevel: "Application",
         },
-        include: { questions: true },
-      });
-    }
+        {
+          sequenceNumber: 2,
+          questionText:
+            "Implement a thread-safe solution to the Producer-Consumer Bounded Buffer Problem using POSIX counting semaphores (empty, full) and a mutex lock in C/C++ pseudo-code.",
+          marks: 15,
+          topic: "Process Synchronization & Semaphores",
+          bloomLevel: "Synthesis",
+        },
+        {
+          sequenceNumber: 3,
+          questionText:
+            "Explain the fundamental architectural differences between User-Level Threads (ULT) and Kernel-Level Threads (KLT). Discuss context switching overhead and blocking behavior in both models.",
+          marks: 10,
+          topic: "Threads & Concurrency",
+          bloomLevel: "Comprehension",
+        },
+        {
+          sequenceNumber: 4,
+          questionText:
+            "Illustrate the First Readers-Writers Problem using semaphores. Explain how writer starvation can occur and how it can be mitigated using a fair queueing semaphore approach.",
+          marks: 10,
+          topic: "Synchronization Anomalies",
+          bloomLevel: "Analysis",
+        },
+      ],
+    });
 
     await recordHistory(osCourse.id, osMidterm);
 
     // OS Final Paper
-    let osFinal = await prisma.questionPaper.findFirst({
-      where: { courseId: osCourse.id, originalName: "CityU_OS_Final_Exam_2024.pdf" },
-      include: { questions: true },
-    });
-
-    if (!osFinal) {
-      osFinal = await prisma.questionPaper.create({
-        data: {
-          courseId: osCourse.id,
-          year: 2024,
-          semester: "Spring 2024",
-          originalName: "CityU_OS_Final_Exam_2024.pdf",
-          filePath: "uploads/cityu_os_final_2024.pdf",
-          mimeType: "application/pdf",
-          fileSize: 285000,
-          questions: {
-            create: [
-              {
-                sequenceNumber: 1,
-                questionText:
-                  "Given reference string 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1 with 3 physical memory frames, calculate total page faults for FIFO, Least Recently Used (LRU), and Optimal Page Replacement.",
-                marks: 20,
-                topic: "Virtual Memory & Page Replacement",
-                bloomLevel: "Evaluation",
-              },
-              {
-                sequenceNumber: 2,
-                questionText:
-                  "Describe logical to physical address translation in a 2-level paging system. Explain the role and hit ratio impact of Translation Lookaside Buffer (TLB) on Effective Access Time (EAT).",
-                marks: 15,
-                topic: "Memory Paging & TLB",
-                bloomLevel: "Analysis",
-              },
-              {
-                sequenceNumber: 3,
-                questionText:
-                  "Compare Indexed File Allocation (Inodes in UNIX/Linux) with Contiguous Allocation. Evaluate disk space utilization, file growth flexibility, and random access performance.",
-                marks: 15,
-                topic: "File Systems & Disks",
-                bloomLevel: "Analysis",
-              },
-            ],
-          },
+    const osFinal = await ensurePaper(osCourse.id, {
+      year: 2024,
+      semester: "Spring 2024",
+      originalName: "CityU_OS_Final_Exam_2024.pdf",
+      filePath: "uploads/cityu_os_final_2024.pdf",
+      mimeType: "application/pdf",
+      fileSize: 285000,
+      questions: [
+        {
+          sequenceNumber: 1,
+          questionText:
+            "Given reference string 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1 with 3 physical memory frames, calculate total page faults for FIFO, Least Recently Used (LRU), and Optimal Page Replacement.",
+          marks: 20,
+          topic: "Virtual Memory & Page Replacement",
+          bloomLevel: "Evaluation",
         },
-        include: { questions: true },
-      });
-    }
+        {
+          sequenceNumber: 2,
+          questionText:
+            "Describe logical to physical address translation in a 2-level paging system. Explain the role and hit ratio impact of Translation Lookaside Buffer (TLB) on Effective Access Time (EAT).",
+          marks: 15,
+          topic: "Memory Paging & TLB",
+          bloomLevel: "Analysis",
+        },
+        {
+          sequenceNumber: 3,
+          questionText:
+            "Compare Indexed File Allocation (Inodes in UNIX/Linux) with Contiguous Allocation. Evaluate disk space utilization, file growth flexibility, and random access performance.",
+          marks: 15,
+          topic: "File Systems & Disks",
+          bloomLevel: "Analysis",
+        },
+      ],
+    });
 
     await recordHistory(osCourse.id, osFinal);
 
