@@ -72,6 +72,9 @@ export interface ItemAnalysisResult {
   recommendations: Array<{ message: string; priority: "LOW" | "MEDIUM" | "HIGH"; questionId?: number }>;
 }
 
+/** 55% of 100 is 55.00000000000001 in floating point: a mark exactly on the line has reached it. */
+const reaches = (value: number, line: number) => value >= line - 1e-9;
+
 const round = (value: number, digits = 2) => Math.round(value * 10 ** digits) / 10 ** digits;
 
 function mean(values: number[]): number {
@@ -136,7 +139,7 @@ export function groupAttainment(
       const maxMarks = members.reduce((s, item) => s + item.maxMarks, 0);
       if (!members.length || maxMarks <= 0) return null;
       const percents = rows.map((row) => (members.reduce((s, item) => s + (row.marks.get(item.questionId) ?? 0), 0) / maxMarks) * 100);
-      const above = percents.filter((p) => p >= thresholdPercent).length;
+      const above = percents.filter((p) => reaches(p, thresholdPercent)).length;
       const share = rows.length ? (above / rows.length) * 100 : 0;
       return {
         key: group.key,
@@ -248,7 +251,7 @@ export function analyzeItems(
   if (alpha !== null && alpha < 0.7) {
     recommendations.push({ priority: alpha < 0.6 ? "HIGH" : "MEDIUM", message: `Internal consistency is ${alphaBand(alpha).toLowerCase()} (Cronbach's α = ${round(alpha)}). Items with poor discrimination are the usual cause.` });
   }
-  const passRate = n ? (totals.filter((t) => t >= passMark).length / n) * 100 : 0;
+  const passRate = n ? (totals.filter((t) => reaches(t, passMark)).length / n) * 100 : 0;
   if (n >= 5 && passRate < 50) {
     recommendations.push({ priority: "HIGH", message: `Only ${round(passRate, 1)}% of students reached the ${passMarkPercent}% pass mark.` });
   }
@@ -340,11 +343,10 @@ export function parseMarksCsv(csv: string): ParsedMarksSheet {
       if (seq === null) return;
       const cell = (cells[index] ?? "").trim();
       const blank = cell === "" || /^(-|—|ab|abs|absent|na|n\/a)$/i.test(cell);
-      const value = blank ? 0 : Number(cell.replace(/[^\d.-]/g, ""));
-      if (!blank && (cell.replace(/[^\d.-]/g, "") === "" || !Number.isFinite(value) || value < 0)) {
-        throw new Error(`Invalid mark "${cell}" for ${student} in Q${seq}`);
-      }
-      marks.set(seq, value);
+      // One number, at most with "*" or "marks" after it. "1/2" or "8 9" must not silently become 12 or 89.
+      const number = /^(\d+(?:[.,]\d+)?|[.,]\d+)\s*(?:\*|marks?)?$/i.exec(cell)?.[1];
+      if (!blank && number === undefined) throw new Error(`Invalid mark "${cell}" for ${student} in Q${seq}`);
+      marks.set(seq, number === undefined ? 0 : Number(number.replace(",", ".")));
     });
     rows.push({ student, marks });
   }
