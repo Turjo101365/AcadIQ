@@ -53,30 +53,12 @@ import {
   GeneratedPaperResult,
   CoMappingResult,
   QuestionReviewResult,
-  Course,
   AIExplanation,
   AnalysisReport as AnalysisReportRecord,
 } from "../types";
-
-interface ResolvedQuestion {
-  text: string;
-  paperLabel: string;
-}
+import { ResolvedQuestion, buildQuestionLookup } from "../components/reports/reportQuestions";
 
 const REPORT_ORDER = ["EXAM_QUALITY", "SYLLABUS_COVERAGE", "QUESTION_REVIEW", "CO_MAPPING", "QUESTION_SIMILARITY"];
-
-function buildQuestionLookup(course?: Course): Map<number, ResolvedQuestion> {
-  const map = new Map<number, ResolvedQuestion>();
-  for (const paper of course?.questionPapers ?? []) {
-    for (const question of paper.questions ?? []) {
-      map.set(question.id, {
-        text: question.questionText,
-        paperLabel: `${course?.courseCode ?? ""} ${paper.semester} ${paper.year}`.trim(),
-      });
-    }
-  }
-  return map;
-}
 
 function DecisionContractCard({ explanation }: { explanation: AIExplanation }) {
   return <ReliabilityCard explanation={explanation} />;
