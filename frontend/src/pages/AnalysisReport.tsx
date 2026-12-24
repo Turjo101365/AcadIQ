@@ -4,7 +4,6 @@ import {
   BookOpenCheck,
   Brain,
   Target,
-  GitCompareArrows,
   Sparkles,
   ListChecks,
   Download,
@@ -20,11 +19,9 @@ import { EmptyState } from "../components/ui/empty-state";
 import { Button } from "../components/ui/button";
 import ScoreHero from "../components/reports/ScoreHero";
 import ReportSection from "../components/reports/ReportSection";
-import AcademicMemoryAlert from "../components/reports/AcademicMemoryAlert";
 import CoMappingTable from "../components/reports/CoMappingTable";
 import QuestionReviewTable from "../components/reports/QuestionReviewTable";
 import RecommendationCard from "../components/reports/RecommendationCard";
-import SimilarityMatchTable from "../components/reports/SimilarityMatchTable";
 import ProvenancePanel from "../components/reports/ProvenancePanel";
 import GeneratedPaperReport from "../components/reports/GeneratedPaperReport";
 import CoCoverageChart from "../components/analytics/CoCoverageChart";
@@ -40,11 +37,11 @@ import {
   AIExplanation,
   AnalysisReport as AnalysisReportRecord,
 } from "../types";
-import { ResolvedQuestion, buildQuestionLookup } from "../components/reports/reportQuestions";
+import { buildQuestionLookup } from "../components/reports/reportQuestions";
 import { DecisionContractCard } from "../components/reports/DecisionContractCard";
-import { RetrievalProvenanceStrip } from "../components/reports/RetrievalProvenanceStrip";
 import { ExamQualityReport } from "../components/reports/ExamQualityReport";
 import { SyllabusCoverageReport } from "../components/reports/SyllabusCoverageReport";
+import { SimilarityReport } from "../components/reports/SimilarityReport";
 
 const REPORT_ORDER = ["EXAM_QUALITY", "SYLLABUS_COVERAGE", "QUESTION_REVIEW", "CO_MAPPING", "QUESTION_SIMILARITY"];
 
@@ -208,46 +205,6 @@ export default function AnalysisReport() {
         </div>
       )}
     </div>
-  );
-}
-
-function SimilarityReport({
-  result,
-  questionLookup,
-}: {
-  result: QuestionSimilarityResult;
-  questionLookup: Map<number, ResolvedQuestion>;
-}) {
-  const topMatch = result.matches.slice().sort((a, b) => b.similarityPercentage - a.similarityPercentage)[0];
-  const current = topMatch ? questionLookup.get(topMatch.currentQuestionId) : undefined;
-  const previous = topMatch ? questionLookup.get(topMatch.previousQuestionId) : undefined;
-
-  return (
-    <>
-      <ScoreHero
-        score={100 - result.overallDuplicationPercentage}
-        title="Question Originality Score"
-        subtitle="AI-generated assessment"
-      />
-      <DecisionContractCard explanation={result.explanation} />
-      {topMatch && (
-        <AcademicMemoryAlert
-          currentQuestionText={current?.text ?? `Question #${topMatch.currentQuestionId}`}
-          previousQuestionText={previous?.text ?? `Question #${topMatch.previousQuestionId}`}
-          previousPaperLabel={previous?.paperLabel ?? "a previous paper"}
-          similarityPercentage={topMatch.similarityPercentage}
-          recommendation={result.recommendation}
-        />
-      )}
-      <ReportSection
-        icon={GitCompareArrows}
-        title="Question similarity matches"
-        explanation="Questions flagged as duplicate, conceptually similar, or repeated patterns against a previous paper."
-      >
-        {result.retrieval && <RetrievalProvenanceStrip retrieval={result.retrieval} />}
-        <SimilarityMatchTable matches={result.matches} />
-      </ReportSection>
-    </>
   );
 }
 
