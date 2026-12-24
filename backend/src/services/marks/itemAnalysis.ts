@@ -340,8 +340,8 @@ export function parseMarksCsv(csv: string): ParsedMarksSheet {
       if (seq === null) return;
       const cell = (cells[index] ?? "").trim();
       const blank = cell === "" || /^(-|—|ab|abs|absent|na|n\/a)$/i.test(cell);
-      const value = blank ? 0 : Number(cell.replace(/[^\d.\-]/g, ""));
-      if (!blank && (cell.replace(/[^\d.\-]/g, "") === "" || !Number.isFinite(value) || value < 0)) {
+      const value = blank ? 0 : Number(cell.replace(/[^\d.-]/g, ""));
+      if (!blank && (cell.replace(/[^\d.-]/g, "") === "" || !Number.isFinite(value) || value < 0)) {
         throw new Error(`Invalid mark "${cell}" for ${student} in Q${seq}`);
       }
       marks.set(seq, value);

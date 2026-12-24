@@ -16,7 +16,7 @@ export const academicMemoryService = {
     const course = await courseRepository.findOwnedById(input.courseId, facultyId);
     if (!course) throw new AppError("Course not found", 404);
 
-    let questionPaperId = input.questionPaperId;
+    const questionPaperId = input.questionPaperId;
     let newQuestions: MemoryNewQuestion[] | undefined = input.newQuestions?.map((question, index) => ({ id: question.id ?? index + 1, text: question.text }));
     if (questionPaperId) {
       const paper = await documentRepository.findQuestionPaperById(questionPaperId);

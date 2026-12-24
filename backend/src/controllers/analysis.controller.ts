@@ -133,7 +133,8 @@ export const analysisController = {
 
   async dualEvaluate(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
-      let { question, maxMarks, modelAnswer, studentAnswer } = req.body;
+      const { question, maxMarks } = req.body;
+      let { modelAnswer, studentAnswer } = req.body;
 
       const files: Express.Multer.File[] = Array.isArray((req as any).files)
         ? (req as any).files
