@@ -1,5 +1,6 @@
 import { Prisma, Priority, ReportType } from "@prisma/client";
 import { prisma } from "./prismaClient";
+import { seedExamQuality } from "./demo/examQuality";
 import { seedCoMapping } from "./demo/coMapping";
 import { saveOutcomes } from "./demo/outcomes";
 import { recordHistory } from "./demo/history";
@@ -316,15 +317,6 @@ export async function seedDatasets() {
     // ------------------------------------------------------------------------
     // Seed Exam Quality Report: DBMS Midterm
     // ------------------------------------------------------------------------
-    let dbmsMidtermExamReport = await prisma.analysisReport.findFirst({
-      where: {
-        facultyId: user.id,
-        courseId: dbmsCourse.id,
-        questionPaperId: dbmsMidterm.id,
-        reportType: ReportType.EXAM_QUALITY,
-      },
-    });
-
     const dbmsExamQualityRecommendations = [
       { message: "Include at least one design question on schema normalization to ensure holistic topic coverage.", priority: Priority.HIGH },
       { message: "Cognitive distribution is healthy with 50% analytical rigor (Analysis/Evaluation).", priority: Priority.LOW },
@@ -386,44 +378,13 @@ export async function seedDatasets() {
       },
     };
 
-    if (!dbmsMidtermExamReport) {
-      dbmsMidtermExamReport = await prisma.analysisReport.create({
-        data: {
-          facultyId: user.id,
-          courseId: dbmsCourse.id,
-          questionPaperId: dbmsMidterm.id,
-          reportType: ReportType.EXAM_QUALITY,
-          resultJson: dbmsExamQualityResultJson as Prisma.InputJsonValue,
-          examQualityScore: {
-            create: {
-              qualityScore: 88.0,
-              scoreFactors: dbmsExamQualityResultJson.scoreFactors as unknown as Prisma.InputJsonValue,
-              positivePoints: dbmsExamQualityResultJson.positivePoints as Prisma.InputJsonValue,
-              issues: dbmsExamQualityResultJson.issues as unknown as Prisma.InputJsonValue,
-              recommendations: dbmsExamQualityResultJson.recommendations as unknown as Prisma.InputJsonValue,
-              confidenceScore: 93.0,
-            },
-          },
-          explanation: {
-            create: {
-              module: "EXAM_QUALITY",
-              decision: dbmsExamQualityResultJson.explanation.decision,
-              reason: dbmsExamQualityResultJson.explanation.reason,
-              confidence: dbmsExamQualityResultJson.explanation.confidence,
-            },
-          },
-        },
-      });
-
-      const report = dbmsMidtermExamReport!;
-      await prisma.recommendation.createMany({
-        data: dbmsExamQualityRecommendations.map((r) => ({
-          reportId: report.id,
-          message: r.message,
-          priority: r.priority,
-        })),
-      });
-    }
+    await seedExamQuality({
+      facultyId: user.id,
+      courseId: dbmsCourse.id,
+      paperId: dbmsMidterm.id,
+      recommendations: dbmsExamQualityRecommendations,
+      result: dbmsExamQualityResultJson,
+    });
 
     // ------------------------------------------------------------------------
     // Seed Question CO Mappings & Recommendations: DBMS Final
@@ -771,15 +732,6 @@ export async function seedDatasets() {
     // ------------------------------------------------------------------------
     // Seed Exam Quality Report: OS Midterm
     // ------------------------------------------------------------------------
-    let osMidtermExamReport = await prisma.analysisReport.findFirst({
-      where: {
-        facultyId: user.id,
-        courseId: osCourse.id,
-        questionPaperId: osMidterm.id,
-        reportType: ReportType.EXAM_QUALITY,
-      },
-    });
-
     const osExamQualityRecommendations = [
       { message: "Add sample code snippets with subtle race condition bugs for students to identify and fix.", priority: Priority.MEDIUM },
       { message: "Good distribution of Application (50%) and Synthesis (30%) Bloom levels.", priority: Priority.LOW },
@@ -838,44 +790,13 @@ export async function seedDatasets() {
       },
     };
 
-    if (!osMidtermExamReport) {
-      osMidtermExamReport = await prisma.analysisReport.create({
-        data: {
-          facultyId: user.id,
-          courseId: osCourse.id,
-          questionPaperId: osMidterm.id,
-          reportType: ReportType.EXAM_QUALITY,
-          resultJson: osExamQualityResultJson as Prisma.InputJsonValue,
-          examQualityScore: {
-            create: {
-              qualityScore: 84.0,
-              scoreFactors: osExamQualityResultJson.scoreFactors as unknown as Prisma.InputJsonValue,
-              positivePoints: osExamQualityResultJson.positivePoints as Prisma.InputJsonValue,
-              issues: osExamQualityResultJson.issues as unknown as Prisma.InputJsonValue,
-              recommendations: osExamQualityResultJson.recommendations as unknown as Prisma.InputJsonValue,
-              confidenceScore: 91.0,
-            },
-          },
-          explanation: {
-            create: {
-              module: "EXAM_QUALITY",
-              decision: osExamQualityResultJson.explanation.decision,
-              reason: osExamQualityResultJson.explanation.reason,
-              confidence: osExamQualityResultJson.explanation.confidence,
-            },
-          },
-        },
-      });
-
-      const report = osMidtermExamReport!;
-      await prisma.recommendation.createMany({
-        data: osExamQualityRecommendations.map((r) => ({
-          reportId: report.id,
-          message: r.message,
-          priority: r.priority,
-        })),
-      });
-    }
+    await seedExamQuality({
+      facultyId: user.id,
+      courseId: osCourse.id,
+      paperId: osMidterm.id,
+      recommendations: osExamQualityRecommendations,
+      result: osExamQualityResultJson,
+    });
 
     // ------------------------------------------------------------------------
     // Seed Question CO Mappings & Recommendations: OS Final
