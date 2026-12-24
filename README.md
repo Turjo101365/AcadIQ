@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Prisma-MySQL%208-2D3748?logo=prisma&logoColor=white" alt="Prisma and MySQL 8">
   <img src="https://img.shields.io/badge/Zod-validated%20AI-3E67B1?logo=zod&logoColor=white" alt="Zod-validated AI">
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose">
-  <img src="https://img.shields.io/badge/tests-76%20of%2079%20offline-2ea44f" alt="76 of 79 tests pass offline">
+  <img src="https://img.shields.io/badge/tests-77%20passing-2ea44f" alt="77 tests passing">
   <img src="https://img.shields.io/badge/app-live%20on%20Render-46E3B7?logo=render&logoColor=black" alt="Live on Render">
 </p>
 
@@ -174,7 +174,7 @@ sequenceDiagram
 
 | Check | Command | Result |
 |---|---|---|
-| Backend tests (12 Dec 2026) | `cd backend && npm test` | 79 tests: 76 pass, 2 fail offline — one needs a live MySQL database, one prompt-snapshot test needs its snapshot refreshed |
+| Backend tests (24 Dec 2026) | `cd backend && npm test` | 79 tests: 77 pass; the other 2 need a seeded MySQL database or an AI key and skip without one |
 | Live app | Open the Render URL | Landing, how it works, features, outcomes, login and register load |
 
 ## Quick start
