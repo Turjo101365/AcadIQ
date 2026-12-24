@@ -12,7 +12,7 @@ import { auditService } from "../audit.service";
 import { addDays, DAY_NAMES, MAX_TERM_DAYS, spanDays, todayIso, toMinutes } from "./dates";
 import { findFreeSlots, generateSessions } from "./sessionGenerator";
 import { buildIcs } from "./ics";
-import { matchCourse, normalizeText } from "../../utils/textMatch";
+import { normalizeText } from "../../utils/textMatch";
 import { detectClashes } from "./clashes";
 import { computeWorkload } from "./workload";
 import { departmentRoutineService } from "./departmentRoutine.service";
@@ -30,30 +30,8 @@ import {
   noticeSchema,
   replanSchema,
 } from "./schemas";
+import { ownedTerm, ownedSession, matchCourseId } from "./ownership";
 export { termSchema, termUpdateSchema, slotSchema, SlotInput, slotsBulkSchema, eventBaseSchema, eventSchema, eventsBulkSchema, sessionCreateBaseSchema, sessionCreateSchema, sessionUpdateSchema, cancelSchema, rescheduleBaseSchema, rescheduleSchema, logSchema, rangeQuerySchema, noticeSchema, replanSchema } from "./schemas";
-
-async function ownedTerm(facultyId: number, termId: number) {
-  const term = await prisma.term.findFirst({ where: { id: termId, facultyId } });
-  if (!term) throw new AppError("Term not found", 404);
-  return term;
-}
-
-async function ownedSession(facultyId: number, sessionId: number) {
-  const session = await prisma.classSession.findFirst({ where: { id: sessionId, term: { facultyId } }, include: { term: true } });
-  if (!session) throw new AppError("Class session not found", 404);
-  return session;
-}
-
-/** Resolves a slot's courseLabel to one of the faculty's courses by code prefix, so sessions link to syllabus/plan. */
-async function matchCourseId(facultyId: number, label: string, explicit?: number | null): Promise<number | null> {
-  if (explicit) {
-    const course = await prisma.course.findFirst({ where: { id: explicit, facultyId }, select: { id: true } });
-    if (!course) throw new AppError("courseId does not belong to you", 422);
-    return course.id;
-  }
-  const courses = await prisma.course.findMany({ where: { facultyId }, select: { id: true, courseCode: true } });
-  return matchCourse(courses, label)?.id ?? null;
-}
 
 async function regenerate(termId: number) {
   const [term, slots, events] = await Promise.all([
