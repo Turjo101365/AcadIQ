@@ -7,6 +7,7 @@ import { reportPdfService } from "./reportPdf.service";
 import { rubricService, RubricCriteria } from "./rubric.service";
 import { blueprintService } from "./blueprint.service";
 import { computeWorkload } from "./schedule/workload";
+import { toCsv } from "../utils/csv";
 import { logger } from "../utils/logger";
 import { auditService } from "./audit.service";
 
@@ -95,7 +96,7 @@ export const courseFileService = {
           row.set(m.question.sequenceNumber, Number(m.marks));
           byStudent.set(m.studentIdentifier, row);
         }
-        const csv = [["student", ...seqs.map((s) => `Q${s}`)].join(","), ...[...byStudent.entries()].map(([student, row]) => [JSON.stringify(student), ...seqs.map((s) => row.get(s) ?? "")].join(","))].join("\n");
+        const csv = toCsv([["student", ...seqs.map((s) => `Q${s}`)], ...[...byStudent.entries()].map(([student, row]) => [student, ...seqs.map((s) => row.get(s))])]);
         zip.file(`${folder}/marks.csv`, csv);
         index.push(`- ${folder}/marks.csv (${byStudent.size} students)`);
       }
@@ -125,10 +126,11 @@ export const courseFileService = {
     if (term) {
       const sessions = await prisma.classSession.findMany({ where: { termId: term.id, courseId }, orderBy: [{ date: "asc" }, { startTime: "asc" }] });
       if (sessions.length) {
-        const csv = [
-          "date,start,end,room,status,planned_topics,covered_topics,notes",
-          ...sessions.map((s) => [s.date, s.startTime, s.endTime, s.room ?? "", s.status, JSON.stringify(((s.plannedTopics as string[] | null) ?? []).join("; ")), JSON.stringify(((s.coveredTopics as string[] | null) ?? []).join("; ")), JSON.stringify(s.notes ?? "")].join(",")),
-        ].join("\n");
+        const topics = (value: unknown) => ((value as string[] | null) ?? []).join("; ");
+        const csv = toCsv([
+          ["date", "start", "end", "room", "status", "planned_topics", "covered_topics", "notes"],
+          ...sessions.map((s) => [s.date, s.startTime, s.endTime, s.room, s.status, topics(s.plannedTopics), topics(s.coveredTopics), s.notes]),
+        ]);
         zip.file(`06-schedule/${safe(term.name)}-sessions.csv`, csv);
         index.push(`- 06-schedule/${safe(term.name)}-sessions.csv (${sessions.length} classes)`);
         const all = await prisma.classSession.findMany({ where: { termId: term.id }, select: { date: true, startTime: true, endTime: true, status: true, courseLabel: true, section: true, kind: true, rescheduledFromId: true, plannedWeek: true } });
