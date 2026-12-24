@@ -4,23 +4,21 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import {
   UploadCloud,
   FileText,
-  Sparkles,
   Loader2,
   BookOpen,
   CheckCircle2,
   AlertCircle,
-  RefreshCw,
 } from "lucide-react";
 import PageHeader from "../../components/layout/PageHeader";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
-import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
 import { Progress } from "../../components/ui/progress";
 import { aiService } from "../../services/aiService";
 import { apiErrorMessage } from "../../services/api";
-import { ChatMessage, SUMMARY_TYPES } from "../../components/ai/pdf/options";
+import { ChatMessage } from "../../components/ai/pdf/options";
 import { PdfChat } from "../../components/ai/pdf/PdfChat";
+import { PdfSummary } from "../../components/ai/pdf/PdfSummary";
 
 export default function PdfAssistant() {
   const [searchParams] = useSearchParams();
@@ -346,91 +344,13 @@ export default function PdfAssistant() {
       {currentDoc && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Summary Column */}
-          <Card className="flex flex-col">
-            <CardHeader className="pb-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-primary" /> Document Summary
-                </CardTitle>
-                <div className="flex items-center gap-2">
-                  <Select value={summaryType} onValueChange={setSummaryType}>
-                    <SelectTrigger className="h-8 w-44 text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SUMMARY_TYPES.map((t) => (
-                        <SelectItem key={t.value} value={t.value} className="text-xs">
-                          {t.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    size="sm"
-                    className="h-8 text-xs"
-                    onClick={() => summarizeMutation.mutate()}
-                    disabled={summarizeMutation.isPending}
-                  >
-                    {summarizeMutation.isPending ? (
-                      <>
-                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Generating...
-                      </>
-                    ) : (
-                      <>
-                        <RefreshCw className="mr-1.5 h-3.5 w-3.5" /> Generate
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </div>
-              <CardDescription className="text-xs">
-                AI synthesis powered by Gemma 3 across document sections.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex-1 space-y-4">
-              {summarizeMutation.isError && (
-                <div className="rounded-lg bg-destructive/10 p-3 text-xs text-destructive">
-                  {apiErrorMessage(summarizeMutation.error, "Failed to generate summary")}
-                </div>
-              )}
-
-              {summaryText ? (
-                <div className="space-y-4">
-                  {keyPoints.length > 0 && (
-                    <div>
-                      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                        Key Points & Takeaways
-                      </h4>
-                      <div className="space-y-1.5">
-                        {keyPoints.map((point, idx) => (
-                          <div key={idx} className="flex items-start gap-2 text-xs rounded-md bg-muted/30 p-2 border border-border/40">
-                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-bold text-primary">
-                              {idx + 1}
-                            </span>
-                            <span className="text-foreground">{point}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  <div>
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                      Full Synthesis
-                    </h4>
-                    <div className="rounded-lg border border-border/60 bg-card p-4 text-xs leading-relaxed text-foreground whitespace-pre-wrap max-h-96 overflow-y-auto scrollbar-thin">
-                      {summaryText}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="py-16 text-center text-xs text-muted-foreground">
-                  <BookOpen className="mx-auto h-8 w-8 opacity-40 mb-2" />
-                  <p>Click "Generate" to create a structured summary of this document.</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <PdfSummary
+            keyPoints={keyPoints}
+            setSummaryType={setSummaryType}
+            summarizeMutation={summarizeMutation}
+            summaryText={summaryText}
+            summaryType={summaryType}
+          />
 
           {/* Ask PDF (RAG Chat) Column */}
           <PdfChat
