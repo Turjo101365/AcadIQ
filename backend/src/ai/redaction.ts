@@ -17,7 +17,7 @@ const PATTERNS: Array<{ label: string; regex: RegExp; token: string }> = [
   { label: "phone", regex: /(?<!\d)(?:\+?\d{1,3}[\s-]?)?(?:\(?\d{2,4}\)?[\s-]?)\d{3,4}[\s-]?\d{3,4}(?!\d)/g, token: "[PHONE]" },
   // University IDs: 2-4 letters/digits prefix + 6-10 digits, or a 7+ digit run, or dotted/dashed roll numbers.
   { label: "studentId", regex: /\b(?:[A-Z]{1,4}[-/]?\d{6,10}|\d{2}[.\-/]\d{2}[.\-/]\d{2,4}[.\-/]\d{2,4}|\d{7,12})\b/g, token: "[STUDENT_ID]" },
-  { label: "nameField", regex: /\b(name|student name|student|candidate|submitted by|roll(?: no| number)?|reg(?:istration)? no)\s*[:\-]\s*[^\n,;]{2,60}/gi, token: "$1: [REDACTED]" },
+  { label: "nameField", regex: /\b(name|student name|student|candidate|submitted by|roll(?: no| number)?|reg(?:istration)? no)\s*[:-]\s*[^\n,;]{2,60}/gi, token: "$1: [REDACTED]" },
 ];
 
 export function redactPii(text: string, knownIdentifiers: string[] = []): RedactionResult {
