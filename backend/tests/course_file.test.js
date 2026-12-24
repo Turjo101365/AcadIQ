@@ -45,3 +45,15 @@ test("the exported marks can be uploaded again", async () => {
   const { rows } = parseMarksCsv(await zip.file("03-papers/2026-Fall/marks.csv").async("string"));
   assert.deepEqual(rows.map((r) => [r.student, ...r.marks.values()]), [['Ana "A", B', 7.5, 4], ["রহিম", 9, 0]]);
 });
+
+test("two papers of one semester keep their own files and marks", async () => {
+  const mark = (paperId, marks) => ({ paperId, studentIdentifier: "S1", marks, question: { sequenceNumber: 1 } });
+  const zip = await courseFile([paper(1), paper(2), paper(3, { year: 2025 })], { marks: [mark(1, 4), mark(2, 9), mark(3, 6)] });
+  const q1 = async (folder) => parseMarksCsv(await zip.file(`03-papers/${folder}/marks.csv`).async("string")).rows[0].marks.get(1);
+  assert.deepEqual(await Promise.all(["2026-Fall-paper-1", "2026-Fall-paper-2", "2025-Fall"].map(q1)), [4, 9, 6]);
+});
+
+test("Bangla names stay readable inside the ZIP", async () => {
+  const zip = await courseFile([paper(1, { semester: "শরৎ", originalName: "প্রশ্ন ১.pdf", filePath: __filename })], { marks: [{ paperId: 1, studentIdentifier: "S1", marks: 1, question: { sequenceNumber: 1 } }] });
+  assert.ok(zip.file("03-papers/2026-শরৎ/প্রশ্ন ১.pdf"));
+});

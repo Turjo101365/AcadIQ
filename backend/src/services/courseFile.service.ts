@@ -11,7 +11,10 @@ import { toCsv } from "../utils/csv";
 import { logger } from "../utils/logger";
 import { auditService } from "./audit.service";
 
+/** For the ZIP's own name, which travels in an HTTP header. */
 const safe = (name: string) => name.replace(/[^\w.\- ]+/g, "_").trim();
+/** For names inside the ZIP: letters of every script stay, so two Bangla file names remain two names. */
+const safeEntry = (name: string) => name.normalize("NFC").replace(/[^\p{L}\p{M}\p{N}_.\- ]+/gu, "_").trim();
 
 /**
  * One ZIP with everything a moderation / accreditation reviewer asks for:
@@ -57,7 +60,7 @@ export const courseFileService = {
 
     // 1. Syllabus + outcomes
     const syllabus = course.syllabusDocuments[0];
-    if (syllabus) await addFile(`01-syllabus/${safe(syllabus.originalName)}`, syllabus.filePath);
+    if (syllabus) await addFile(`01-syllabus/${safeEntry(syllabus.originalName)}`, syllabus.filePath);
     if (course.courseOutcomes.length) {
       zip.file("01-syllabus/course-outcomes.md", ["# Course outcomes", "", ...course.courseOutcomes.map((o) => `- **${o.code}** — ${o.description}`), ""].join("\n"));
       index.push("- 01-syllabus/course-outcomes.md");
@@ -72,16 +75,20 @@ export const courseFileService = {
     index.push("- 02-blueprint/exam-blueprint.json");
 
     // 3. Papers + reports
+    const termFolder = (paper: { year: number; semester: string }) => `03-papers/${paper.year}-${safeEntry(paper.semester)}`;
+    const folderUse = new Map<string, number>();
+    for (const paper of course.questionPapers) folderUse.set(termFolder(paper), (folderUse.get(termFolder(paper)) ?? 0) + 1);
     for (const paper of course.questionPapers) {
-      const folder = `03-papers/${paper.year}-${safe(paper.semester)}`;
-      await addFile(`${folder}/${safe(paper.originalName)}`, paper.filePath);
+      // A mid-term and a final of one semester need a folder each, or the marks of one replace the other's.
+      const folder = folderUse.get(termFolder(paper))! > 1 ? `${termFolder(paper)}-paper-${paper.id}` : termFolder(paper);
+      await addFile(`${folder}/${safeEntry(paper.originalName)}`, paper.filePath);
       const latestByType = new Map<string, (typeof paper.reports)[number]>();
       for (const report of paper.reports) if (!latestByType.has(report.reportType)) latestByType.set(report.reportType, report);
       for (const report of latestByType.values()) {
         try {
           const { buffer, filename } = await reportPdfService.render(report.id, facultyId);
-          zip.file(`${folder}/reports/${safe(filename)}`, buffer);
-          index.push(`- ${folder}/reports/${safe(filename)}`);
+          zip.file(`${folder}/reports/${safeEntry(filename)}`, buffer);
+          index.push(`- ${folder}/reports/${safeEntry(filename)}`);
         } catch (error) {
           logger.warn("course_file_report_pdf_failed", { reportId: report.id, reason: error instanceof Error ? error.message : String(error) });
           missing.push(`${folder}/reports/report-${report.id}.pdf`);
@@ -107,8 +114,8 @@ export const courseFileService = {
       const criteria = rubric.criteria as unknown as Partial<RubricCriteria>;
       if (!criteria?.questions) continue;
       const { filename, content } = await rubricService.markdown(facultyId, rubric.id);
-      zip.file(`04-marking-schemes/${safe(filename)}`, content);
-      index.push(`- 04-marking-schemes/${safe(filename)}`);
+      zip.file(`04-marking-schemes/${safeEntry(filename)}`, content);
+      index.push(`- 04-marking-schemes/${safeEntry(filename)}`);
     }
 
     // 5. Lecture plan
@@ -131,8 +138,8 @@ export const courseFileService = {
           ["date", "start", "end", "room", "status", "planned_topics", "covered_topics", "notes"],
           ...sessions.map((s) => [s.date, s.startTime, s.endTime, s.room, s.status, topics(s.plannedTopics), topics(s.coveredTopics), s.notes]),
         ]);
-        zip.file(`06-schedule/${safe(term.name)}-sessions.csv`, csv);
-        index.push(`- 06-schedule/${safe(term.name)}-sessions.csv (${sessions.length} classes)`);
+        zip.file(`06-schedule/${safeEntry(term.name)}-sessions.csv`, csv);
+        index.push(`- 06-schedule/${safeEntry(term.name)}-sessions.csv (${sessions.length} classes)`);
         const all = await prisma.classSession.findMany({ where: { termId: term.id }, select: { date: true, startTime: true, endTime: true, status: true, courseLabel: true, section: true, kind: true, rescheduledFromId: true, plannedWeek: true } });
         zip.file("06-schedule/workload.json", JSON.stringify({ term: term.name, ...computeWorkload(term, all) }, null, 2));
         index.push("- 06-schedule/workload.json");
