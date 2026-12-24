@@ -132,3 +132,14 @@ test("buildIcs writes valid floating-time events with folding", () => {
   assert.ok(ics.split("\r\n").every((l) => l.length <= 75), "lines folded to 75 octets");
   assert.match(ics, /END:VCALENDAR\r\n$/);
 });
+
+test("topics and course codes in Bangla are told apart", () => {
+  const { normalizeText, matchCourse } = require("../dist/utils/textMatch");
+  assert.notEqual(normalizeText("ট্রানজ্যাকশন"), normalizeText("সূচিপত্র"));
+  assert.equal(normalizeText("  B+ Trees (index) "), "b trees index");
+  const courses = [{ courseCode: "CSE 110" }, { courseCode: "CSE 1101" }, { courseCode: "বাংলা ১০১" }];
+  assert.equal(matchCourse(courses, "CSE-1101 (A)").courseCode, "CSE 1101");
+  assert.equal(matchCourse(courses, "CSE 110 lab").courseCode, "CSE 110");
+  assert.equal(matchCourse(courses, "বাংলা ১০১ ক").courseCode, "বাংলা ১০১");
+  assert.equal(matchCourse(courses, "EEE 210"), null);
+});
