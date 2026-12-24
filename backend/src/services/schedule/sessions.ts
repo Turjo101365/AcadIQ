@@ -4,7 +4,7 @@ import { prisma } from "../../database/prismaClient";
 import { AppError } from "../../middleware/error.middleware";
 import { auditService } from "../audit.service";
 import { toMinutes, todayIso, addDays } from "./dates";
-import { findFreeSlots } from "./sessionGenerator";
+import { blockedDates, findFreeSlots } from "./sessionGenerator";
 import { departmentRoutineService } from "./departmentRoutine.service";
 import { rangeQuerySchema, sessionCreateSchema, sessionUpdateSchema, cancelSchema, rescheduleSchema, logSchema } from "./schemas";
 import { ownedTerm, matchCourseId, ownedSession } from "./ownership";
@@ -51,7 +51,19 @@ export const sessionActions = {
   async deleteSession(facultyId: number, sessionId: number) {
     const session = await ownedSession(facultyId, sessionId);
     if (session.slotId && session.status === "SCHEDULED") throw new AppError("Generated sessions cannot be deleted — cancel them instead, or remove the slot", 422);
-    await prisma.classSession.delete({ where: { id: sessionId } });
+    const originalId = session.rescheduledFromId;
+    if (originalId === null) {
+      await prisma.classSession.delete({ where: { id: sessionId } });
+      return { id: sessionId };
+    }
+    // Without its make-up the original class is owed again: put it back where it can be restored or rescheduled.
+    const original = await prisma.classSession.findUniqueOrThrow({ where: { id: originalId }, select: { date: true } });
+    const events = await prisma.calendarEvent.findMany({ where: { termId: session.termId }, select: { date: true, endDate: true, kind: true, title: true } });
+    const holiday = blockedDates(events, { start: original.date, end: original.date }).has(original.date);
+    await prisma.$transaction([
+      prisma.classSession.delete({ where: { id: sessionId } }),
+      prisma.classSession.update({ where: { id: originalId }, data: { status: holiday ? "HOLIDAY" : "CANCELLED" } }),
+    ]);
     return { id: sessionId };
   },
 
