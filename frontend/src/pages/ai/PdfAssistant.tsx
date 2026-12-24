@@ -23,25 +23,9 @@ import { Input } from "../../components/ui/input";
 import { Badge } from "../../components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
 import { Progress } from "../../components/ui/progress";
-import { aiService, RagSource } from "../../services/aiService";
+import { aiService } from "../../services/aiService";
 import { apiErrorMessage } from "../../services/api";
-
-interface ChatMessage {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  grounded?: boolean;
-  sources?: RagSource[];
-  timestamp: string;
-}
-
-const SUMMARY_TYPES = [
-  { value: "detailed", label: "Detailed Summary", hint: "Comprehensive academic breakdown" },
-  { value: "short", label: "Short Summary", hint: "1-2 focused paragraphs" },
-  { value: "key_points", label: "Key Takeaways", hint: "Core points and findings" },
-  { value: "important_concepts", label: "Important Concepts", hint: "Key terminology and formulas" },
-  { value: "topic_summary", label: "Topic/Chapter Summary", hint: "Organized by units/sections" },
-];
+import { ChatMessage, SUMMARY_TYPES } from "../../components/ai/pdf/options";
 
 export default function PdfAssistant() {
   const [searchParams] = useSearchParams();
