@@ -8,6 +8,7 @@ import { tracedAnalysis } from "../traced";
 import { env } from "../../config/env";
 import { toMinutes } from "./dates";
 import { routineFileToText } from "./routineSource";
+import { matchCourse } from "../../utils/textMatch";
 
 const MAX_ROUTINE_CHARS = Math.min(env.syllabusPromptChars, 24_000);
 
@@ -56,11 +57,10 @@ export const routineImportService = {
         { cache: false }
       );
 
-      const norm = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
       const slots = consensus.slots
         .filter((s) => toMinutes(s.endTime) > toMinutes(s.startTime))
         .map((s) => {
-          const match = courses.find((c) => norm(s.courseLabel).includes(norm(c.courseCode)));
+          const match = matchCourse(courses, s.courseLabel);
           return { ...s, courseId: match?.id ?? null, matchedCourse: match ? `${match.courseCode} — ${match.courseName}` : null, source: "AI_IMPORT" as const };
         })
         .sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime));
