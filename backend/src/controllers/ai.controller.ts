@@ -1,5 +1,4 @@
 import { Response, NextFunction } from "express";
-import { promises as fs } from "fs";
 import { AuthenticatedRequest } from "../middleware/auth.middleware";
 import { AppError } from "../middleware/error.middleware";
 import { success } from "../utils/apiResponse";
@@ -20,12 +19,7 @@ import {
   imageAnalyzeSchema,
   courseGenerateQuestionsSchema,
 } from "../validators/ai.validator";
-
-async function unlinkSafely(path?: string) {
-  if (path) {
-    await fs.unlink(path).catch(() => undefined);
-  }
-}
+import { unlinkSafely } from "../utils/unlinkSafely";
 
 export const aiController = {
   /**
