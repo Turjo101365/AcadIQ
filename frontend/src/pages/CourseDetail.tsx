@@ -233,7 +233,7 @@ export default function CourseDetail() {
                 </TabsTrigger>
               </TabsList>
               <TabsContent value="results">
-                <MarksAnalysisPanel key={activePaper.id} paperId={activePaper.id} courseId={course.id} />
+                <MarksAnalysisPanel key={activePaper.id} paperId={activePaper.id} />
               </TabsContent>
               <TabsContent value="rubric">
                 <RubricPanel courseId={course.id} paperId={activePaper.id} />

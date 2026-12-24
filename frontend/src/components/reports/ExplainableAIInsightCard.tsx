@@ -1,7 +1,6 @@
 import { LucideIcon } from "lucide-react";
 import { Progress } from "../ui/progress";
 import { Badge } from "../ui/badge";
-import { cn } from "../../lib/utils";
 
 export type InsightTone = "success" | "warning" | "error" | "neutral";
 

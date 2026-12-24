@@ -1,6 +1,6 @@
 import { Outlet, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { GraduationCap, ShieldCheck, LineChart, FileSearch } from "lucide-react";
+import { ShieldCheck, LineChart, FileSearch } from "lucide-react";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { fadeUp, stagger } from "../../lib/motion";
 

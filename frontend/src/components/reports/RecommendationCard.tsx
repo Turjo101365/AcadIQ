@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { AlertTriangle, AlertCircle, Info } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { cn } from "../../lib/utils";

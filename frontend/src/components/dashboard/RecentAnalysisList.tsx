@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { FileBarChart, GraduationCap, GitCompareArrows, BookOpenCheck, Target, Brain, ChevronRight, History, Wand2 } from "lucide-react";
-import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { EmptyState } from "../ui/empty-state";

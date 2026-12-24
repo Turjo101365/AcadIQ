@@ -19,7 +19,6 @@ import {
   Download,
   Search,
   BookOpen,
-  HelpCircle,
   BookmarkCheck,
 } from "lucide-react";
 import PageHeader from "../../components/layout/PageHeader";
