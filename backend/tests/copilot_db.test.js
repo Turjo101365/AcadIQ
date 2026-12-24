@@ -2,9 +2,11 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { PrismaClient } = require("@prisma/client");
 
-const prisma = new PrismaClient();
+// Reads the demo rows of `npm run prisma:seed`, so it only runs against a seeded database.
+const skip = process.env.API_TEST_DATABASE_URL ? false : "Set API_TEST_DATABASE_URL to a seeded database";
+const prisma = new PrismaClient({ datasourceUrl: process.env.API_TEST_DATABASE_URL || "mysql://unused:unused@localhost/unused" });
 
-test("Database has ChatSession, ChatMessage, and CopilotContext with correct relations", async () => {
+test("Database has ChatSession, ChatMessage, and CopilotContext with correct relations", { skip }, async () => {
   const session = await prisma.chatSession.findFirst({
     where: { title: "Bloom's Taxonomy and CO Coverage Analysis for CSE301 Final" },
     include: {
