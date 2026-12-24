@@ -3,8 +3,6 @@ import { useParams, Link } from "react-router-dom";
 import {
   BookOpenCheck,
   Brain,
-  Target,
-  Sparkles,
   ListChecks,
   Download,
   Loader2,
@@ -19,12 +17,10 @@ import { EmptyState } from "../components/ui/empty-state";
 import { Button } from "../components/ui/button";
 import ScoreHero from "../components/reports/ScoreHero";
 import ReportSection from "../components/reports/ReportSection";
-import CoMappingTable from "../components/reports/CoMappingTable";
 import QuestionReviewTable from "../components/reports/QuestionReviewTable";
 import RecommendationCard from "../components/reports/RecommendationCard";
 import ProvenancePanel from "../components/reports/ProvenancePanel";
 import GeneratedPaperReport from "../components/reports/GeneratedPaperReport";
-import CoCoverageChart from "../components/analytics/CoCoverageChart";
 import { Badge } from "../components/ui/badge";
 import { formatDateTime, reportTypeLabel } from "../lib/format";
 import {
@@ -42,6 +38,7 @@ import { DecisionContractCard } from "../components/reports/DecisionContractCard
 import { ExamQualityReport } from "../components/reports/ExamQualityReport";
 import { SyllabusCoverageReport } from "../components/reports/SyllabusCoverageReport";
 import { SimilarityReport } from "../components/reports/SimilarityReport";
+import { CoMappingReport } from "../components/reports/CoMappingReport";
 
 const REPORT_ORDER = ["EXAM_QUALITY", "SYLLABUS_COVERAGE", "QUESTION_REVIEW", "CO_MAPPING", "QUESTION_SIMILARITY"];
 
@@ -205,46 +202,6 @@ export default function AnalysisReport() {
         </div>
       )}
     </div>
-  );
-}
-
-function CoMappingReport({ result }: { result: CoMappingResult }) {
-  const outcomePoints = Object.entries(result.coverage).map(([outcome, percentage]) => ({ outcome, percentage }));
-
-  return (
-    <>
-      <ScoreHero score={result.qualityScore} title="CO Mapping Quality Score" subtitle="AI-generated assessment" />
-      <DecisionContractCard explanation={result.explanation} />
-      <ReportSection
-        icon={Target}
-        title="CO coverage"
-        explanation="Percentage of exam evidence supporting each declared course outcome."
-      >
-        <div className="h-56">
-          <CoCoverageChart data={outcomePoints} />
-        </div>
-      </ReportSection>
-      <ReportSection
-        icon={Sparkles}
-        title="Question-to-outcome mapping"
-        explanation="Every mapping includes AcadIQ's reasoning — not just a strength label."
-      >
-        <CoMappingTable mappings={result.mappings} />
-        {result.unmappedQuestionIds.length > 0 && (
-          <p className="mt-3 text-xs text-muted-foreground">
-            {result.unmappedQuestionIds.length} question(s) could not be mapped to any course outcome:{" "}
-            {result.unmappedQuestionIds.map((id) => `#${id}`).join(", ")}
-          </p>
-        )}
-      </ReportSection>
-      <ReportSection icon={ListChecks} title="AI recommendations" explanation="Evidence-based suggestions faculty can act on.">
-        <div className="flex flex-col gap-3">
-          {result.recommendations.map((rec, i) => (
-            <RecommendationCard key={i} index={i} message={rec.message} priority={rec.priority} />
-          ))}
-        </div>
-      </ReportSection>
-    </>
   );
 }
 
