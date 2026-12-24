@@ -1,12 +1,6 @@
 import { useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import {
-  BookOpenCheck,
-  Brain,
-  ListChecks,
-  Download,
-  Loader2,
-} from "lucide-react";
+import { BookOpenCheck, Download, Loader2 } from "lucide-react";
 import { useReport, useReports } from "../hooks/useReports";
 import { useCourse } from "../hooks/useCourses";
 import { reportService } from "../services/reportService";
@@ -15,10 +9,6 @@ import PageHeader from "../components/layout/PageHeader";
 import { LoadingState } from "../components/ui/loading-state";
 import { EmptyState } from "../components/ui/empty-state";
 import { Button } from "../components/ui/button";
-import ScoreHero from "../components/reports/ScoreHero";
-import ReportSection from "../components/reports/ReportSection";
-import QuestionReviewTable from "../components/reports/QuestionReviewTable";
-import RecommendationCard from "../components/reports/RecommendationCard";
 import ProvenancePanel from "../components/reports/ProvenancePanel";
 import GeneratedPaperReport from "../components/reports/GeneratedPaperReport";
 import { Badge } from "../components/ui/badge";
@@ -39,6 +29,7 @@ import { ExamQualityReport } from "../components/reports/ExamQualityReport";
 import { SyllabusCoverageReport } from "../components/reports/SyllabusCoverageReport";
 import { SimilarityReport } from "../components/reports/SimilarityReport";
 import { CoMappingReport } from "../components/reports/CoMappingReport";
+import { QuestionReviewReport } from "../components/reports/QuestionReviewReport";
 
 const REPORT_ORDER = ["EXAM_QUALITY", "SYLLABUS_COVERAGE", "QUESTION_REVIEW", "CO_MAPPING", "QUESTION_SIMILARITY"];
 
@@ -205,25 +196,3 @@ export default function AnalysisReport() {
   );
 }
 
-function QuestionReviewReport({ result, reportId }: { result: QuestionReviewResult; reportId: number }) {
-  return (
-    <>
-      <ScoreHero score={result.qualityScore} title="Question Quality Score" subtitle="AI-generated assessment" />
-      <DecisionContractCard explanation={result.explanation} />
-      <ReportSection
-        icon={Brain}
-        title="Per-question clarity review"
-        explanation="Each question's clarity, Bloom level, and any AI-suggested rewrite. Your thumbs and Bloom corrections are stored as human labels."
-      >
-        <QuestionReviewTable questions={result.questions} reportId={reportId} />
-      </ReportSection>
-      <ReportSection icon={ListChecks} title="AI recommendations" explanation="Evidence-based suggestions faculty can act on.">
-        <div className="flex flex-col gap-3">
-          {result.recommendations.map((rec, i) => (
-            <RecommendationCard key={i} index={i} message={rec.message} priority={rec.priority} />
-          ))}
-        </div>
-      </ReportSection>
-    </>
-  );
-}
