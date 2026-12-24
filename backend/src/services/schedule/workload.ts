@@ -8,6 +8,10 @@ export interface WorkloadSession {
   courseLabel: string;
   section: string | null;
   kind: string;
+  /** Set on a class that replaces another one. */
+  rescheduledFromId?: number | null;
+  /** Week of the timetable the class was generated for; null on an extra class the teacher added. */
+  plannedWeek?: number | null;
 }
 
 export interface WorkloadReport {
@@ -27,6 +31,9 @@ export interface WorkloadReport {
 const hours = (s: { startTime: string; endTime: string }) => (toMinutes(s.endTime) - toMinutes(s.startTime)) / 60;
 const round = (n: number, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
 const TEACHING = new Set(["SCHEDULED", "MAKEUP", "HELD"]);
+const LOST = new Set(["CANCELLED", "HOLIDAY", "RESCHEDULED"]);
+/** A logged make-up class has the status HELD, so the status alone does not tell. */
+const isMakeup = (s: WorkloadSession) => s.status === "MAKEUP" || Boolean(s.rescheduledFromId) || s.plannedWeek === null;
 
 export function computeWorkload(term: { startDate: string; endDate: string }, sessions: WorkloadSession[]): WorkloadReport {
   const totalWeeks = Math.max(1, weekIndex(term.startDate, term.endDate));
@@ -42,7 +49,7 @@ export function computeWorkload(term: { startDate: string; endDate: string }, se
     }
     if (s.status === "HELD") row.held += 1;
     if (s.status === "CANCELLED" || s.status === "HOLIDAY") row.cancelled += 1;
-    if (s.status === "MAKEUP") row.makeups += 1;
+    if (isMakeup(s) && TEACHING.has(s.status)) row.makeups += 1;
     perCourseMap.set(key, row);
   }
   const perCourse = [...perCourseMap.entries()]
@@ -63,10 +70,11 @@ export function computeWorkload(term: { startDate: string; endDate: string }, se
 
   const statusCounts: Record<string, number> = {};
   for (const s of sessions) statusCounts[s.status] = (statusCounts[s.status] ?? 0) + 1;
-  const lost = (statusCounts.CANCELLED ?? 0) + (statusCounts.HOLIDAY ?? 0) + (statusCounts.RESCHEDULED ?? 0);
-  const planned = sessions.filter((s) => s.status !== "MAKEUP").length;
-  const cancellationRate = planned ? round((lost / planned) * 100) : 0;
-  const makeupCoverage = lost ? round(((statusCounts.MAKEUP ?? 0) / lost) * 100) : 100;
+  const planned = sessions.filter((s) => !isMakeup(s));
+  const lost = planned.filter((s) => LOST.has(s.status)).length;
+  const makeups = teaching.filter(isMakeup).length;
+  const cancellationRate = planned.length ? round((lost / planned.length) * 100) : 0;
+  const makeupCoverage = lost ? Math.min(100, round((makeups / lost) * 100)) : 100;
 
   const weekHours = new Map<number, number>();
   for (const s of teaching) {

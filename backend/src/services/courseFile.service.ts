@@ -131,7 +131,7 @@ export const courseFileService = {
         ].join("\n");
         zip.file(`06-schedule/${safe(term.name)}-sessions.csv`, csv);
         index.push(`- 06-schedule/${safe(term.name)}-sessions.csv (${sessions.length} classes)`);
-        const all = await prisma.classSession.findMany({ where: { termId: term.id }, select: { date: true, startTime: true, endTime: true, status: true, courseLabel: true, section: true, kind: true } });
+        const all = await prisma.classSession.findMany({ where: { termId: term.id }, select: { date: true, startTime: true, endTime: true, status: true, courseLabel: true, section: true, kind: true, rescheduledFromId: true, plannedWeek: true } });
         zip.file("06-schedule/workload.json", JSON.stringify({ term: term.name, ...computeWorkload(term, all) }, null, 2));
         index.push("- 06-schedule/workload.json");
       }

@@ -36,7 +36,7 @@ export const digestService = {
     const termId = briefing.term.id;
     const [unlogged, changes, assessments] = await Promise.all([
       prisma.classSession.findMany({
-        where: { termId, status: "SCHEDULED", date: { gte: addDays(date, -7), lt: date } },
+        where: { termId, status: { in: ["SCHEDULED", "MAKEUP"] }, date: { gte: addDays(date, -7), lt: date } },
         orderBy: { date: "desc" },
         take: 6,
         select: { id: true, courseLabel: true, date: true, startTime: true },
